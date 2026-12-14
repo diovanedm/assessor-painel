@@ -1,19 +1,19 @@
 /* ─────────────── utilidades ─────────────── */
-import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=d6613cd2a56f';
-import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=d6613cd2a56f';
-import { visaoBemEstar } from './bem-estar.mjs?v=d6613cd2a56f';
-import { blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=d6613cd2a56f';
-import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, resumoFinanceiro, tarefasEmGrupos } from './espelho.mjs?v=d6613cd2a56f';
-import { humorRecente, marcosDaArea, nivelDeIngles, semanaDaArea, trilha } from './visual.mjs?v=d6613cd2a56f';
-import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=d6613cd2a56f';
-import { TICKTICK, tickTick, situacaoDaTarefa, tarefasDoAssunto, foraDoTickTick, partesDoTitulo, compromissosDaArea, semanaDosBlocos, progressoDasMetas, cardapio, diaDoCardapio, partesDoCaso } from './organizar.mjs?v=d6613cd2a56f';
-import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=d6613cd2a56f';
-import * as E from './escrita.mjs?v=d6613cd2a56f';
+import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=a3ceace3f8fd';
+import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=a3ceace3f8fd';
+import { visaoBemEstar } from './bem-estar.mjs?v=a3ceace3f8fd';
+import { blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=a3ceace3f8fd';
+import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=a3ceace3f8fd';
+import { humorRecente, marcosDaArea, nivelDeIngles, semanaDaArea, trilha } from './visual.mjs?v=a3ceace3f8fd';
+import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=a3ceace3f8fd';
+import { TICKTICK, tickTick, situacaoDaTarefa, tarefasDoAssunto, foraDoTickTick, partesDoTitulo, compromissosDaArea, semanaDosBlocos, progressoDasMetas, cardapio, diaDoCardapio, partesDoCaso } from './organizar.mjs?v=a3ceace3f8fd';
+import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=a3ceace3f8fd';
+import * as E from './escrita.mjs?v=a3ceace3f8fd';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=d6613cd2a56f';
+import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=a3ceace3f8fd';
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DOWL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -30,7 +30,6 @@ const PAGES = [
   { id: 'inicio', nome: 'Hoje', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/></svg>' },
   { id: 'tarefas', nome: 'Tarefas', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2"/><path d="M11 7h9M11 17h9"/><path d="m4.5 17 1.5 1.5L8.5 15.5"/></svg>' },
   { id: 'projetos', nome: 'Projetos', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M8 14.5h3.5M8 11.5h7"/></svg>' },
-  { id: 'financas', nome: 'Finanças', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10.5h17"/><path d="M15 15h2.5"/></svg>' },
   { id: 'alimentacao', nome: 'Refeições e compras', curto: 'Refeições', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5h16a8 8 0 0 1-16 0Z"/><path d="M9.5 9c0-1.6 1.2-2 1.2-3.6M13.5 9c0-1.6 1.2-2 1.2-3.6"/></svg>' },
   { id: 'areas', nome: 'Memória', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>' },
 ];
@@ -876,12 +875,12 @@ function render() {
   document.body.classList.toggle('discreet', !!cfg.discreet);
   $('#eye').setAttribute('aria-pressed', String(!cfg.discreet));
   $('#eyeSlash').style.display = cfg.discreet ? '' : 'none';
-  renderNav(); renderInicio(); renderTasks(); renderProjetos(); renderFinancas(); renderSentir(); renderAlimentacao(); renderRegistrar(); renderRhythm(); renderAreas(); renderCases(); renderAreaPage();
+  renderNav(); renderInicio(); renderTasks(); renderProjetos(); renderSentir(); renderAlimentacao(); renderRegistrar(); renderRhythm(); renderAreas(); renderCases(); renderAreaPage();
   renderNotaPage();
   if (S.open) renderDrawer();
 }
 function renderNav() {
-  const active = S.page === 'area' ? (S.areaRoute.area === 'financas' ? 'financas' : 'areas') : S.page === 'nota' ? 'areas' : S.page;
+  const active = S.page === 'area' || S.page === 'nota' ? 'areas' : S.page;
   $('#nav').innerHTML = PAGES.map(p => `<a href="#${p.id}"${active === p.id ? ' aria-current="page"' : ''}>${p.icon}<span>${p.nome}</span></a>`).join('');
   const naMais = PAGES.some(p => p.mais && p.id === active);
   $('#tabbar').innerHTML = PAGES.filter(p => !p.mais).map(p => `<a href="#${p.id}"${active === p.id ? ' aria-current="page"' : ''}>${p.icon}<span>${p.curto || p.nome}</span></a>`).join('') +
@@ -889,20 +888,18 @@ function renderNav() {
 }
 function route() {
   let [id, sub] = location.hash.slice(1).split('/');
+  // Finanças virou uma área da Memória como as outras (14/12/2026): o endereço antigo cai nela.
+  if (id === 'financas') { history.replaceState(null, '', '#area/financas'); [id, sub] = ['area', 'financas']; }
   let area = destinoDaArea(location.hash, AREA_ORDER);
-  if (area?.area === 'financas' && /^#area\/financas\/?$/.test(location.hash)) {
-    history.replaceState(null, '', '#financas');
-    id = 'financas'; sub = ''; area = null;
-  }
   if (!id || id === 'hoje') id = 'inicio';
   const solta = area ? null : notaSolta(location.hash);
   const p = area ? 'area' : solta ? 'nota' : id === 'area' ? 'areas' : PAGES.some(x => x.id === id) ? id : 'inicio';
   const changed = p !== S.page || ((p === 'area' || p === 'nota') && location.hash !== S.areaHash);
   S.notaPath = solta ? solta.path : null;
   if (changed && S.open) closeNote();
-  const previousArea = S.areaRoute?.area || (S.page === 'financas' ? 'financas' : null);
+  const previousArea = S.areaRoute?.area || null;
   const mesmaArea = changed && p === 'area' && S.page === 'area' && S.areaRoute?.area === area?.area;
-  const nextArea = area?.area || (p === 'financas' ? 'financas' : null);
+  const nextArea = area?.area || null;
   if (previousArea && previousArea !== nextArea) S.reveal.delete(`#area/${previousArea}`);
   S.areaRoute = area;
   S.areaHash = area || solta ? location.hash : '';
@@ -929,7 +926,6 @@ function route() {
   if (p === 'tarefas' || saiDeTarefas) renderTasks();
   if (p === 'projetos') renderProjetos();
   if (p === 'alimentacao') renderAlimentacao();
-  if (p === 'financas' || (previousArea === 'financas' && nextArea !== previousArea)) renderFinancas();
   if (p === 'registrar') renderRegistrar();
   if (p === 'sentir') renderSentir();
   const notaAberta = S.files[area?.path || S.notaPath];
@@ -968,7 +964,7 @@ function seloTickTick(sit, id) {
 }
 const isChecked = g => { const o = taskOv(g); if (o) return o.kind === 'feita'; const s = situacaoDoGrupo(g); return s === 'feita' || s === 'fechada'; };
 const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9') || (b.prio === 'alta') - (a.prio === 'alta');
-import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=d6613cd2a56f';
+import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=a3ceace3f8fd';
 function estadoTarefa(g) {
   if (g.nova) return { feita:false, data:'' };
   const item = taskOv(g);
@@ -1221,7 +1217,7 @@ function renderAreas() {
   $('#memoryLinks').innerHTML = atalhosDaMemoria();
   $('#areaList').innerHTML = AREA_ORDER.map(a => {
     const file = S.files[`areas/${a}/${a}.md`];
-    if (!file || a === 'financas') return '';
+    if (!file) return '';
     const status = norm(file.meta.status || '');
     let detail = '';
     if (cfg.discreet && (file.sens || VEIL.has(a))) {
@@ -1246,7 +1242,7 @@ function areaRecordList(files, area) {
 
 const BOOK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 4.5h11.5v15H7.3A2.3 2.3 0 0 1 5 17.2V6a1.5 1.5 0 0 1 1-1.5Z"/><path d="M5.5 16h12M9 8h5"/></svg>';
 const SUMARIO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h3M10 6h10M4 12h3M10 12h10M4 18h3M10 18h10"/></svg>';
-const linkTopico = (area, id) => id === 'resumo' ? (area === 'financas' ? '#area/financas/resumo' : `#area/${area}`) : `#area/${area}/${id}`;
+const linkTopico = (area, id) => id === 'resumo' ? `#area/${area}` : `#area/${area}/${id}`;
 const linkDeNota = area => `#area/${area}/nota/${encodeURIComponent(area)}`;
 const diaLongo = s => { const t = pymd(s).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); };
 const ORIGEM_ICON = { registro: '📓', area: '📄', caso: '📂', Hábitos: '🔁', Decisões: '🧭', Documentos: '🔢', Agenda: '🗓️' };
@@ -1263,7 +1259,7 @@ const DICA = {
   agenda: 'Nenhum compromisso desta área na agenda. Os blocos fixos e os compromissos com a área marcada aparecem aqui.',
   materiais: 'Cursos, vídeos, livros e links desta área. O assessor guarda em “Materiais e links” na nota da área, e os links citados nas notas aparecem aqui sozinhos.',
   esperando: 'Nada esperando outra pessoa nesta área. Tarefas que começam com “Esperando:” aparecem aqui.',
-  custos: 'Nenhum gasto da planilha ligado a esta área neste mês.',
+  custos: 'Nada anotado sobre custos nesta área.',
   ideias: 'O que você quer fazer um dia, sem prazo. O assessor guarda em “Ideias pra depois”.',
   motivo: 'Por que esta área importa pra você, nas suas palavras. Serve pra lembrar num dia ruim.',
   dias: 'Nenhum registro com data nesta área ainda. O assessor grava aqui o que você fez ou não fez, dia a dia.',
@@ -1542,7 +1538,6 @@ function visaoGeralDaArea(C, T) {
     <div class="org-par">${agendaCard}${tarefas}</div>
     ${cartaoCardapio(C)}
     ${area !== 'emocional' && importante ? `<section class="area-card"><div class="area-card-head"><h3>Importante</h3>${editar('✏️ Editar')}</div><div class="md">${md(importante.text, principal.path, true)}</div></section>` : ''}
-    ${area === 'financas' ? `<a class="area-card fin-atalho" href="#financas"><b>💰 Abrir Finanças</b><span>Saldo, extrato, orçamento e cartões →</span></a>` : ''}
   </div>${SENS.has(area) ? visaoBemEstar(area, Object.values(S.files), hoje) : ''}`;
 }
 
@@ -1629,17 +1624,6 @@ function corpoDoTopico(C, T, vista) {
     const add = `<div class="esc-topo"><button type="button" class="btn" data-escrever="topico" data-area="${area}" data-topico="esperando">＋ Adicionar</button></div>`;
     if (!T.n.esperando) return add + vazioTopico('esperando', area);
     return `${add}${tp ? `<section class="area-card org-card esc-topico">${listaDeRegistros(tp, area, ordemDa(tp))}</section>` : ''}${T.esperando.length ? `<section class="area-card"><h3>Esperando alguém</h3><ul class="tasks">${T.esperando.map(taskLi).join('')}</ul></section>` : ''}${secs.map(cartaoSecao).join('')}`;
-  }
-  if (id === 'custos') {
-    if (area === 'financas') return `<a class="area-card fin-atalho" href="#financas"><b>💰 Abrir Finanças</b><span>Orçamento por categoria, extrato e cartões →</span></a>`;
-    const regra = CUSTOS_DA_AREA[area];
-    if (!regra) return `<div class="area-card topico-vazio"><p>Nenhuma categoria da planilha está ligada a ${h(AREAS[area].nome)}.</p></div>`;
-    if (!T.temFin) return `<div class="area-card topico-vazio"><p>Os gastos agora ficam no Minhas Economias. Veja em <a href="#financas">Finanças</a>.</p></div>`;
-    const { itens, total } = T.custos;
-    return `<section class="area-card"><div class="area-card-head"><h3>${MESES[+C.hoje.slice(5, 7) - 1]} até agora</h3><a class="area-link" href="#financas">Finanças →</a></div>
-      <p class="custo-total">${V(total)} <small>em ${itens.length} ${itens.length === 1 ? 'gasto' : 'gastos'} · mês passado ${V(T.custosAntes.total)}</small></p>
-      ${itens.length ? `<ul class="dia-linhas">${itens.slice(0, 20).map(d => `<li class="dia-linha"><span class="dia-st dia-data">${dm(d.data)}</span><span>${h(d.descricao || d.categoria)}<small>${h(d.categoria)} · ${V(d.valor)}</small></span></li>`).join('')}</ul>` : ''}
-      <p class="area-nota">Conta as categorias ${regra.categorias.map(c => `<b>${h(c)}</b>`).join(', ')}${regra.descricao ? ' (só o que é desta área pela descrição)' : ''}.</p></section>`;
   }
   // tópicos montados a partir das seções das notas
   const secs = T.secoes(id);
@@ -2194,18 +2178,6 @@ function wTarefas() {
     ${ocultas ? `<p class="hj-hint">${ocultas === 1 ? '1 tarefa reservada' : ocultas + ' tarefas reservadas'} (modo discreto).</p>` : ''}
     <a class="hj-more" href="#tarefas">${agora.length > 5 ? `Mais ${agora.length - 5} · ` : ''}Ver todas as tarefas</a></section>`;
 }
-function wDinheiro() {
-  const R = resumoFinanceiro(S.fin), head = cabecaCard('Dinheiro', 'financas');
-  if (!R) return `<section id="wDinheiro" class="hj-card hj-dinheiro">${head}${semEspelho('financas')}</section>`;
-  const mes = R.mes ? maiusc(MESES[Number(R.mes.slice(5)) - 1]) : 'Mês';
-  const fat = R.proximaFatura;
-  return `<section id="wDinheiro" class="hj-card hj-dinheiro">${head}
-    <dl class="es-kpis">
-      <div><dt>Saldo nas contas</dt><dd>${R.saldoTotal == null ? '—' : V(R.saldoTotal)}</dd></div>
-      <div><dt>Resultado de ${mes.toLowerCase()}</dt><dd>${R.resultado == null ? '—' : V(R.resultado, R.resultado < 0 ? 'neg' : 'pos')}</dd></div>
-      ${fat ? `<div><dt>Próxima fatura</dt><dd>${V(fat.valor)}<small>${h(fat.cartao)} · vence ${dm(fat.vence)}</small></dd></div>` : ''}
-    </dl><a class="hj-more" href="#financas">Ver finanças</a></section>`;
-}
 function humorBotoes() {
   return `<div class="es-humor" role="group" aria-label="Como você está agora, de 1 a 5">${HUMOR.map(([e, l], i) =>
     `<button type="button" data-humor="${i + 1}" aria-label="${i + 1} de 5, ${l}"><span aria-hidden="true">${e}</span><small>${l}</small></button>`).join('')}</div>`;
@@ -2264,7 +2236,7 @@ function renderInicio() {
     el.innerHTML = `${saudacao}<p class="hj-loading" role="status">${S.err ? 'Não foi possível carregar suas notas.' : 'Carregando suas notas…'}</p>`;
     return;
   }
-  el.innerHTML = `${saudacao}<div class="hj-board es-board">${wAgenda()}${wTarefas()}${wDinheiro()}${wRetomar()}</div>
+  el.innerHTML = `${saudacao}<div class="hj-board es-board">${wAgenda()}${wTarefas()}${wRetomar()}</div>
     <section class="hj-tools"><div class="hj-channels es-canais">${wRefeicao()}</div></section>`;
   for (const section of $$('details[data-home-fold]', el)) section.open = abertos.has(section.dataset.homeFold);
 }
@@ -2706,40 +2678,7 @@ function enviarCaptura(f) {
   });
 }
 
-/* ─────────────── Finanças: o resumo do Minhas Economias (espelho gravado pelo assessor) ─────────────── */
-import { brl, pnum } from './financas.mjs?v=d6613cd2a56f';
-const V = (v, cls = '') => `<span class="veil${cls ? ' ' + cls : ''}">${brl(v)}</span>`;
-const corSegura = c => /^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : /^[0-9a-f]{6}$/i.test(String(c || '')) ? '#' + c : 'var(--ink3)';
-function renderFinancas() {
-  const el = $('#fin');
-  if (!el) return;
-  const revelada = cfg.discreet && S.reveal.has('#area/financas');
-  const R = resumoFinanceiro(S.fin);
-  const topo = `<header class="es-topo"><div class="page-h"><div class="fin-titulo"><h1>Finanças</h1>
-    ${revelada ? `<button type="button" class="fin-ocultar" data-ocultar-area="financas" aria-label="Ocultar finanças">${ICON.lock} Ocultar</button>` : ''}</div>
-    <p>${fonteTxt('financas')}</p></div>${abrirApp('financas')}</header>`;
-  if (!R) { el.innerHTML = topo + semEspelho('financas'); return; }
-  if (cfg.discreet && !revelada) {
-    el.innerHTML = `${topo}<div class="fin-privado">${ICON.lock}<h2>Finanças em modo discreto</h2>
-      <button type="button" class="btn" data-reveal-area="financas">Mostrar finanças</button></div>`;
-    return;
-  }
-  const valor = v => v == null ? '—' : V(v);
-  const nomeMes = R.mes ? maiusc(MESES[Number(R.mes.slice(5)) - 1]) : 'Este mês';
-  const contas = R.contas.map(c => `<li><span class="es-dot" style="--c:${corSegura(c.cor)}"></span><span>${h(c.nome)}</span><b>${V(c.saldo)}</b></li>`).join('');
-  const cats = R.categorias.map(c => `<li><span>${h(c.nome)}</span><b>${V(c.valor)}</b><i style="--p:${Math.max(2, Math.round(c.parte * 100))}%;--c:${corSegura(c.cor)}"></i></li>`).join('');
-  const fats = R.faturas.map(f => `<li><span class="es-dot" style="--c:${corSegura(f.cor)}"></span><span>${h(f.cartao)}<small>${f.fecha ? `fecha ${dm(f.fecha)} · ` : ''}vence ${dm(f.vence)}</small></span><b>${V(f.valor)}</b></li>`).join('');
-  const ult = R.ultimos.map(u => `<li><time>${dm(u.data)}</time><span>${h(u.descricao)}<small>${h([u.categoria, u.onde].filter(Boolean).join(' · '))}</small></span>${V(u.tipo === 'ganho' ? u.valor : -u.valor, u.tipo === 'ganho' ? 'pos' : '')}</li>`).join('');
-  el.innerHTML = `${topo}<div class="es-fin">
-    <section class="es-bloco"><h2>Saldo nas contas</h2><p class="es-grande">${valor(R.saldoTotal)}</p>${contas ? `<ul class="es-linhas">${contas}</ul>` : ''}</section>
-    <section class="es-bloco"><h2>${nomeMes}</h2><dl class="es-kpis"><div><dt>Entrou</dt><dd>${valor(R.ganhos)}</dd></div><div><dt>Saiu</dt><dd>${valor(R.gastos)}</dd></div>
-      <div><dt>Resultado</dt><dd>${R.resultado == null ? '—' : V(R.resultado, R.resultado < 0 ? 'neg' : 'pos')}</dd></div></dl>
-      ${cats ? `<h3>Gastos por categoria</h3><ul class="es-barras">${cats}</ul>` : ''}</section>
-    ${fats ? `<section class="es-bloco"><h2>Faturas abertas</h2><ul class="es-linhas">${fats}</ul></section>` : ''}
-    ${ult ? `<section class="es-bloco"><h2>Últimos lançamentos</h2><ul class="es-linhas es-extrato">${ult}</ul></section>` : ''}
-  </div><p class="es-rodape">Para lançar, corrigir ou apagar, use o Minhas Economias ou fale com o assessor. <a href="#area/financas/resumo">Notas de finanças</a></p>`;
-}
-
+import { pnum } from './financas.mjs?v=a3ceace3f8fd';
 /* ─────────────── Como estou: o diário emocional, gravado direto no journal do mês ─────────────── */
 const JOURNAL_CAB = '| Data | Humor (1–5) | Emoção | Intensidade (0–10) | Gatilho | O que ajudou |';
 const celula = s => oneLine(s).replace(/\|/g, '/') || '—';
@@ -3608,7 +3547,7 @@ function bind() {
     const privacyArea = d.revealArea || d.ocultarArea;
     if (privacyArea && AREA_ORDER.includes(privacyArea)) {
       if (d.ocultarArea) S.reveal.delete('#area/' + privacyArea); else S.reveal.add('#area/' + privacyArea);
-      if (S.page === 'financas') renderFinancas(); else renderAreaPage();
+      renderAreaPage();
       return;
     }
     if (d.areaCaptura && AREA_ORDER.includes(d.areaCaptura)) {

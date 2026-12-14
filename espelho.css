@@ -1,7 +1,7 @@
 /* Painel simples: o que vem do Google Agenda, do TickTick e do Minhas Economias (só leitura) */
 
 /* Início */
-.es-board { grid-template-areas:"agenda prioridades" "agenda dinheiro" "sentir retomar"; }
+.es-board { grid-template-areas:"agenda prioridades" "agenda retomar"; }
 .hj-dinheiro { grid-area:dinheiro; }
 .hj-sentir { grid-area:sentir; }
 .hj-section-head p .es-velho, .es-topo p .es-velho { color:var(--alert); font-weight:650; }
@@ -72,7 +72,7 @@ a.es-item:hover .es-abrir, a.es-item:hover .es-nome { color:var(--signal); }
 #sentir .be-grid { margin-top:4px; }
 
 @media(max-width:860px) {
-  .es-board { grid-template-areas:"agenda" "prioridades" "dinheiro" "sentir" "retomar"; }
+  .es-board { grid-template-areas:"agenda" "prioridades" "retomar"; }
 }
 @media(max-width:560px) {
   .es-topo { flex-direction:column; align-items:stretch; }

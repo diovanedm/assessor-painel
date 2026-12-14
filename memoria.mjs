@@ -1,4 +1,4 @@
-import { norm } from './datas.mjs?v=d6613cd2a56f';
+import { norm } from './datas.mjs?v=a3ceace3f8fd';
 
 export function casosEmAndamento(arquivos) {
   const encerrados = /^(fechado|resolvido|concluido|encerrado)$/;
