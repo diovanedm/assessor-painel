@@ -1,19 +1,19 @@
 /* ─────────────── utilidades ─────────────── */
-import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=a3ceace3f8fd';
-import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=a3ceace3f8fd';
-import { visaoBemEstar } from './bem-estar.mjs?v=a3ceace3f8fd';
-import { blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=a3ceace3f8fd';
-import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=a3ceace3f8fd';
-import { humorRecente, marcosDaArea, nivelDeIngles, semanaDaArea, trilha } from './visual.mjs?v=a3ceace3f8fd';
-import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=a3ceace3f8fd';
-import { TICKTICK, tickTick, situacaoDaTarefa, tarefasDoAssunto, foraDoTickTick, partesDoTitulo, compromissosDaArea, semanaDosBlocos, progressoDasMetas, cardapio, diaDoCardapio, partesDoCaso } from './organizar.mjs?v=a3ceace3f8fd';
-import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=a3ceace3f8fd';
-import * as E from './escrita.mjs?v=a3ceace3f8fd';
+import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=c405978ff3bc';
+import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=c405978ff3bc';
+import { visaoBemEstar } from './bem-estar.mjs?v=c405978ff3bc';
+import { blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=c405978ff3bc';
+import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=c405978ff3bc';
+import { humorRecente, marcosDaArea, nivelDeIngles, semanaDaArea, trilha } from './visual.mjs?v=c405978ff3bc';
+import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=c405978ff3bc';
+import { TICKTICK, tickTick, situacaoDaTarefa, tarefasDoAssunto, foraDoTickTick, partesDoTitulo, compromissosDaArea, semanaDosBlocos, progressoDasMetas, cardapio, diaDoCardapio, partesDoCaso } from './organizar.mjs?v=c405978ff3bc';
+import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=c405978ff3bc';
+import * as E from './escrita.mjs?v=c405978ff3bc';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=a3ceace3f8fd';
+import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=c405978ff3bc';
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DOWL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -28,7 +28,6 @@ const ICON = {
 };
 const PAGES = [
   { id: 'inicio', nome: 'Hoje', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/></svg>' },
-  { id: 'tarefas', nome: 'Tarefas', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2"/><path d="M11 7h9M11 17h9"/><path d="m4.5 17 1.5 1.5L8.5 15.5"/></svg>' },
   { id: 'projetos', nome: 'Projetos', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M8 14.5h3.5M8 11.5h7"/></svg>' },
   { id: 'alimentacao', nome: 'Refeições e compras', curto: 'Refeições', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5h16a8 8 0 0 1-16 0Z"/><path d="M9.5 9c0-1.6 1.2-2 1.2-3.6M13.5 9c0-1.6 1.2-2 1.2-3.6"/></svg>' },
   { id: 'areas', nome: 'Memória', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>' },
@@ -875,7 +874,7 @@ function render() {
   document.body.classList.toggle('discreet', !!cfg.discreet);
   $('#eye').setAttribute('aria-pressed', String(!cfg.discreet));
   $('#eyeSlash').style.display = cfg.discreet ? '' : 'none';
-  renderNav(); renderInicio(); renderTasks(); renderProjetos(); renderSentir(); renderAlimentacao(); renderRegistrar(); renderRhythm(); renderAreas(); renderCases(); renderAreaPage();
+  renderNav(); renderInicio(); renderProjetos(); renderSentir(); renderAlimentacao(); renderRegistrar(); renderRhythm(); renderAreas(); renderCases(); renderAreaPage();
   renderNotaPage();
   if (S.open) renderDrawer();
 }
@@ -906,8 +905,6 @@ function route() {
   if (changed) S.voltas = (S.voltas || 0) + 1;
   if (changed) S.sumario = false;
   if (S.page === 'projetos' && p !== 'projetos') S.reveal.delete('#projetos');
-  const saiDeTarefas = S.page === 'tarefas' && p !== 'tarefas';
-  if (saiDeTarefas) S.reveal.delete('#tarefas');
   if (S.page === 'sentir' && p !== 'sentir') S.reveal.delete('#sentir');
   if (S.page === 'alimentacao' && p !== 'alimentacao') {
     S.reveal.delete('#alimentacao');
@@ -923,7 +920,6 @@ function route() {
   renderNav();
   renderAreaPage();
   renderNotaPage();
-  if (p === 'tarefas' || saiDeTarefas) renderTasks();
   if (p === 'projetos') renderProjetos();
   if (p === 'alimentacao') renderAlimentacao();
   if (p === 'registrar') renderRegistrar();
@@ -964,7 +960,7 @@ function seloTickTick(sit, id) {
 }
 const isChecked = g => { const o = taskOv(g); if (o) return o.kind === 'feita'; const s = situacaoDoGrupo(g); return s === 'feita' || s === 'fechada'; };
 const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9') || (b.prio === 'alta') - (a.prio === 'alta');
-import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=a3ceace3f8fd';
+import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=c405978ff3bc';
 function estadoTarefa(g) {
   if (g.nova) return { feita:false, data:'' };
   const item = taskOv(g);
@@ -1100,28 +1096,6 @@ function renderProjetos() {
     ${con.length ? `<details class="pj-concluidos" data-section="pj-concluidos"><summary>✅ Concluídos <span>${con.length}</span></summary><ul class="pj-lista">${con.map(p => cartaoProjeto(p, hoje)).join('')}</ul></details>` : ''}
     ${temReservado ? `<button type="button" class="btn ghost pj-revelar" data-projetos-privacidade>${S.reveal.has('#projetos') ? 'Esconder detalhes reservados' : 'Mostrar detalhes reservados'}</button>` : ''}
     <p class="es-rodape">Abra um projeto pra escrever nele: acontecimento, onde está agora, situação. O assessor revisa a escrita quando você chamar.</p>`;
-}
-
-function renderTasks() {
-  const el = $('#tasks');
-  if (!el) return;
-  const hoje = ymd(now());
-  $('#tasksDate').innerHTML = fonteTxt('tarefas');
-  if (!S.fin) { el.innerHTML = semEspelho('tarefas'); return; }
-  const G = tarefasEmGrupos(S.fin, hoje);
-  const reservadas = Object.values(G).flat().filter(t => VEIL.has(t.area)).length;
-  const grupo = (titulo, itens) => {
-    const vis = itens.filter(tarefaVisivel);
-    return vis.length ? `<section class="es-grupo"><h2>${titulo} <span>${vis.length}</span></h2><ul class="es-lista">${vis.map(t => tarefaLi(t, hoje)).join('')}</ul></section>` : '';
-  };
-  let html = grupo('Atrasadas', G.atrasadas) + grupo('Hoje', G.hoje) + grupo('Próximos 7 dias', G.semana) + grupo('Mais adiante', G.depois) + grupo('Sem prazo', G.semPrazo);
-  if (!html) html = '<p class="hj-empty">Nada aberto no TickTick.</p>';
-  if (cfg.discreet && reservadas) {
-    const aberta = S.reveal.has('#tarefas');
-    html += `<div class="tarefa-privacidade">${ICON.lock}<span>${reservadas === 1 ? '1 tarefa reservada' : reservadas + ' tarefas reservadas'}</span>
-      <button type="button" data-tarefa-privacidade aria-pressed="${aberta}">${aberta ? 'Ocultar' : 'Mostrar'}</button></div>`;
-  }
-  el.innerHTML = html;
 }
 
 function cxCompraLi(it) {
@@ -2154,30 +2128,6 @@ function wAgenda() {
       ${outros.map(d => bloco(`${maiusc(DOWL[pymd(d.dia).getDay()])}, ${dm(d.dia)}`, d)).join('')}</details>` : ''}
   </section>`;
 }
-function tarefaLi(t, hoje) {
-  const quando = !t.prazo ? 'Sem prazo' : t.prazo < hoje ? `Atrasada desde ${dm(t.prazo)}`
-    : t.prazo === hoje ? (t.hora ? `Hoje, ${t.hora}` : 'Hoje') : `${dayLabel(t.prazo)}${t.hora ? ', ' + t.hora : ''}`;
-  const meta = [quando, t.prioridade === 'alta' ? 'Prioridade alta' : '', t.lista || ''].filter(Boolean).join(' · ');
-  const link = safeUrl(t.link);
-  const miolo = `<span class="es-nome">${h(t.titulo)}<small>${h(meta)}</small></span>${link ? '<span class="es-abrir" aria-hidden="true">↗</span>' : ''}`;
-  return `<li class="${t.prazo && t.prazo < hoje ? 'atrasada' : ''}" style="--c:${areaColor(t.area)}">${link
-    ? `<a class="es-item" href="${h(link)}" target="_blank" rel="noopener noreferrer">${miolo}</a>` : `<div class="es-item">${miolo}</div>`}</li>`;
-}
-const tarefaVisivel = t => !cfg.discreet || S.reveal.has('#tarefas') || !VEIL.has(t.area);
-function wTarefas() {
-  const hoje = ymd(now());
-  if (!S.fin) return `<section id="wTarefas" class="hj-card hj-prioridades">${cabecaCard('Tarefas', 'tarefas')}${semEspelho('tarefas')}</section>`;
-  const G = tarefasEmGrupos(S.fin, hoje);
-  const todas = [...G.atrasadas, ...G.hoje], agora = todas.filter(tarefaVisivel);
-  const prox = G.semana.filter(tarefaVisivel)[0];
-  const vazio = prox ? `<p class="hj-empty">Nada atrasado nem pra hoje. Próxima: <strong>${h(short(prox.titulo, 70))}</strong> · ${dayLabel(prox.prazo)}</p>`
-    : '<p class="hj-empty">Nada atrasado nem pra hoje.</p>';
-  const ocultas = todas.length - agora.length;
-  return `<section id="wTarefas" class="hj-card hj-prioridades">${cabecaCard('Tarefas', 'tarefas')}
-    ${agora.length ? `<ul class="es-lista">${agora.slice(0, 5).map(t => tarefaLi(t, hoje)).join('')}</ul>` : vazio}
-    ${ocultas ? `<p class="hj-hint">${ocultas === 1 ? '1 tarefa reservada' : ocultas + ' tarefas reservadas'} (modo discreto).</p>` : ''}
-    <a class="hj-more" href="#tarefas">${agora.length > 5 ? `Mais ${agora.length - 5} · ` : ''}Ver todas as tarefas</a></section>`;
-}
 function humorBotoes() {
   return `<div class="es-humor" role="group" aria-label="Como você está agora, de 1 a 5">${HUMOR.map(([e, l], i) =>
     `<button type="button" data-humor="${i + 1}" aria-label="${i + 1} de 5, ${l}"><span aria-hidden="true">${e}</span><small>${l}</small></button>`).join('')}</div>`;
@@ -2236,7 +2186,7 @@ function renderInicio() {
     el.innerHTML = `${saudacao}<p class="hj-loading" role="status">${S.err ? 'Não foi possível carregar suas notas.' : 'Carregando suas notas…'}</p>`;
     return;
   }
-  el.innerHTML = `${saudacao}<div class="hj-board es-board">${wAgenda()}${wTarefas()}${wRetomar()}</div>
+  el.innerHTML = `${saudacao}<div class="hj-board es-board">${wAgenda()}${wRetomar()}</div>
     <section class="hj-tools"><div class="hj-channels es-canais">${wRefeicao()}</div></section>`;
   for (const section of $$('details[data-home-fold]', el)) section.open = abertos.has(section.dataset.homeFold);
 }
@@ -2678,7 +2628,7 @@ function enviarCaptura(f) {
   });
 }
 
-import { pnum } from './financas.mjs?v=a3ceace3f8fd';
+import { pnum } from './financas.mjs?v=c405978ff3bc';
 /* ─────────────── Como estou: o diário emocional, gravado direto no journal do mês ─────────────── */
 const JOURNAL_CAB = '| Data | Humor (1–5) | Emoção | Intensidade (0–10) | Gatilho | O que ajudou |';
 const celula = s => oneLine(s).replace(/\|/g, '/') || '—';
@@ -3537,10 +3487,6 @@ function bind() {
     if (d.cardapioDia) { S.cardapioDia = d.cardapioDia; renderAreaPage(); $(`[data-cardapio-dia="${CSS.escape(d.cardapioDia)}"]`)?.focus({ preventScroll: true }); return; }
     if (d.projarea) { S.projArea = d.projarea; LS.set(K + 'projarea', d.projarea); renderProjetos(); return; }
     if (d.projetosPrivacidade !== undefined) { if (S.reveal.has('#projetos')) S.reveal.delete('#projetos'); else S.reveal.add('#projetos'); renderProjetos(); return; }
-    if (d.tarefaPrivacidade !== undefined) {
-      if (S.reveal.has('#tarefas')) S.reveal.delete('#tarefas'); else S.reveal.add('#tarefas');
-      renderTasks(); $('#tasks [data-tarefa-privacidade]')?.focus(); return;
-    }
     if (d.sumario) { ev.preventDefault(); sumario(d.sumario === 'abrir' && !S.sumario); return; }
     if (d.boxRemove !== undefined) { const it = S.cx[Number(d.boxRemove)]; if (it && !it.pending) delCaixa(it, 'Registro retirado da caixa.'); return; }
     if (t.id === 'copyAsk') { copiar('oi assessor, organiza a caixa do painel', 'Copiado. Cole no Claude: "oi assessor, organiza a caixa do painel"'); return; }
