@@ -1,19 +1,19 @@
 /* ─────────────── utilidades ─────────────── */
-import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=149cc557800a';
-import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=149cc557800a';
-import { visaoBemEstar } from './bem-estar.mjs?v=149cc557800a';
-import { blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=149cc557800a';
-import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=149cc557800a';
-import { humorRecente, marcosDaArea, nivelDeIngles, semanaDaArea, trilha } from './visual.mjs?v=149cc557800a';
-import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=149cc557800a';
-import { TICKTICK, tickTick, situacaoDaTarefa, tarefasDoAssunto, foraDoTickTick, partesDoTitulo, compromissosDaArea, semanaDosBlocos, progressoDasMetas, cardapio, diaDoCardapio, partesDoCaso } from './organizar.mjs?v=149cc557800a';
-import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=149cc557800a';
-import * as E from './escrita.mjs?v=149cc557800a';
+import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=0de0aefb0424';
+import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=0de0aefb0424';
+import { visaoBemEstar } from './bem-estar.mjs?v=0de0aefb0424';
+import { blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=0de0aefb0424';
+import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=0de0aefb0424';
+import { humorRecente, marcosDaArea, nivelDeIngles, semanaDaArea, trilha } from './visual.mjs?v=0de0aefb0424';
+import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=0de0aefb0424';
+import { TICKTICK, tickTick, situacaoDaTarefa, partesDoTitulo, compromissosDaArea, semanaDosBlocos, progressoDasMetas, cardapio, diaDoCardapio, partesDoCaso } from './organizar.mjs?v=0de0aefb0424';
+import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=0de0aefb0424';
+import * as E from './escrita.mjs?v=0de0aefb0424';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=149cc557800a';
+import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=0de0aefb0424';
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DOWL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -960,39 +960,11 @@ function seloTickTick(sit, id) {
 }
 const isChecked = g => { const o = taskOv(g); if (o) return o.kind === 'feita'; const s = situacaoDoGrupo(g); return s === 'feita' || s === 'fechada'; };
 const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9') || (b.prio === 'alta') - (a.prio === 'alta');
-import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=149cc557800a';
+import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=0de0aefb0424';
 function estadoTarefa(g) {
   if (g.nova) return { feita:false, data:'' };
   const item = taskOv(g);
   return item ? { feita:item.kind === 'feita', data:item.date } : { feita:isChecked(g), data:g.done || '' };
-}
-/* Uma tarefa aberta no TickTick, numa linha que leva até ela no app. */
-function ttLi(t, hoje) {
-  const amanha = ymd(addDays(pymd(hoje), 1)), late = !!(t.prazo && t.prazo < hoje);
-  const quando = !t.prazo ? '' : late ? `${dm(t.prazo)} · atrasada` : t.prazo === hoje ? `Hoje${t.hora ? ', ' + t.hora : ''}` : t.prazo === amanha ? `Amanhã${t.hora ? ', ' + t.hora : ''}` : dm(t.prazo);
-  return `<li class="tt-item${late ? ' atrasada' : ''}${t.prioridade === 'alta' ? ' alta' : ''}"><a href="${h(safeUrl(t.link) || TICKTICK)}" target="_blank" rel="noopener noreferrer" title="Abrir no TickTick">
-    <span class="tt-box" aria-hidden="true"></span><span class="tt-nome">${h(t.titulo)}${t.prioridade === 'alta' ? '<small>Prioridade alta</small>' : ''}</span>
-    ${quando ? `<span class="tt-quando">${CAL_ICON}${h(quando)}</span>` : ''}<span class="tt-abrir" aria-hidden="true">↗</span><span class="sr"> (abre no TickTick)</span></a></li>`;
-}
-const ordemTickTick = (lista, hoje) => { const G = tarefasEmGrupos({ tarefas: lista }, hoje); return [...G.atrasadas, ...G.hoje, ...G.semana, ...G.depois, ...G.semPrazo]; };
-const fonteTickTick = () => { const q = quandoEspelho(); return `<p class="tt-fonte">${TT_ICON}<span>Do <b>TickTick</b>${S.fin?.aoVivo ? ' · ao vivo' : ''}${q ? `, atualizado ${q}` : ''}. Marcar, criar e mudar: lá.</span></p>`; };
-/* Tarefas das notas que não batem com o TickTick: a lista, com a nota de onde vieram. */
-function avisoForaDoTickTick(pend, { compacto = false } = {}) {
-  const n = pend.fora.length + pend.fechadas.length;
-  if (!n) return '';
-  const titulo = n === 1 ? '1 tarefa da nota não bate com o TickTick' : `${n} tarefas das notas não batem com o TickTick`;
-  if (compacto && typeof compacto === 'string') return `<p class="tt-aviso tt-aviso-curto"><b>${titulo}</b>. <a href="${compacto}">Ver quais</a></p>`;
-  const item = (t, motivo) => `<li><span>${inline(cleanTask(t.text || ''))}</span><small>${motivo}${t.path && S.files[t.path] && !compacto ? ` · ${srcLink(t.path)}` : ''}</small></li>`;
-  return `<div class="tt-aviso" role="note"><p><b>${titulo}</b>. Peça ao assessor: <i>“sincroniza as tarefas com o TickTick”</i>.</p>
-    <ul>${pend.fora.map(t => item(t, 'só na nota')).join('')}${pend.fechadas.map(t => item(t, 'já concluída no TickTick')).join('')}</ul></div>`;
-}
-/* Cartão de tarefas do TickTick (área ou caso). */
-function cartaoTickTick({ titulo, tarefas, hoje, link = '', max = 5, vazio = 'Nada aberto no TickTick.', pend = null }) {
-  if (!S.fin) return `<section class="area-card org-card"><div class="area-card-head"><h3>${titulo}</h3></div>${semEspelho('tarefas')}</section>`;
-  const lista = ordemTickTick(tarefas, hoje);
-  return `<section class="area-card org-card org-tarefas"><div class="area-card-head"><h3>${titulo}${lista.length ? ` <span class="org-n">${lista.length}</span>` : ''}</h3>${link ? `<a class="area-link" href="${link}">Ver todas →</a>` : `<a class="area-link" href="${TICKTICK}" target="_blank" rel="noopener noreferrer">TickTick ↗</a>`}</div>
-    ${lista.length ? `<ul class="tt-lista">${lista.slice(0, max).map(t => ttLi(t, hoje)).join('')}</ul>${lista.length > max && link ? `<a class="org-mais" href="${link}">Mais ${lista.length - max}</a>` : ''}` : `<p class="area-empty">${vazio}</p>`}
-    ${pend ? avisoForaDoTickTick(pend, { compacto: link || false }) : ''}${fonteTickTick()}</section>`;
 }
 
 function gruposDeTarefas() {
@@ -1073,7 +1045,7 @@ function cartaoProjeto(p, hoje) {
     <strong class="pj-titulo">${h(plain(p.titulo))}</strong>
     ${reservado ? `<span class="pj-agora pj-res">${ICON.lock} Detalhes reservados</span>` : agora ? `<span class="pj-agora">${h(short(agora, 150))}</span>` : ''}
     ${pct !== null && !reservado ? `<span class="pj-prog"><span class="pj-barra" role="img" aria-label="${p.feitas} de ${p.total} tarefas feitas"><i style="width:${pct}%"></i></span><small>${p.feitas} de ${p.total} tarefas</small></span>` : ''}
-    ${prox && !reservado ? `<span class="pj-prox${p.atrasada ? ' atrasada' : ''}"><b>Próximo:</b> ${h(prox)}${{ aberta: ` <span class="tk-tt">${TT_ICON}TickTick</span>`, fora: ' <span class="tk-tt fora">fora do TickTick</span>' }[situacaoDaTarefa({ id: p.proxima.id, checked: false }, TT())] || ''}</span>` : ''}
+    ${prox && !reservado ? `<span class="pj-prox${p.atrasada ? ' atrasada' : ''}"><b>Próximo:</b> ${h(prox)}</span>` : ''}
     <span class="pj-pe">${parado ? `<span class="pj-parado">Sem movimento há ${p.parado} dias</span>` : p.atualizado ? `<span>${relDay(p.atualizado)}</span>` : ''}<span aria-hidden="true">›</span></span>
   </button></li>`;
 }
@@ -1680,10 +1652,9 @@ function paginaDoCaso(f) {
     const status = `<section class="org-status s-${sit}"><p class="org-status-t"><span class="org-dot" aria-hidden="true"></span><b>${SIT_CASO[sit]}</b>${ag?.rotulo ? `<small>${h(ag.rotulo)}</small>` : ''}</p>
       ${ag ? `<div class="md">${md(maiuscula(ag.texto), f.path, true)}</div>` : !f.meta.resumo && !P.onde?.resto ? '<p class="area-empty">O assessor escreve aqui onde o caso está quando você contar.</p>' : ''}
       ${P.onde?.resto ? ag ? `<details class="org-mais-det" data-section="caso-onde"><summary>Mais sobre a situação</summary><div class="md">${md(P.onde.resto, f.path, true)}</div></details>` : `<div class="md">${md(P.onde.resto, f.path, true)}</div>` : ''}</section>`;
-    const ids = f.tasks.map(t => t.id).filter(Boolean);
     const feitas = f.tasks.filter(t => ['feita', 'fechada'].includes(situacaoDaTarefa(t, T)));
-    const acao = cartaoTickTick({ titulo: 'Próxima ação', tarefas: tarefasDoAssunto(T, { paths: [f.path], ids }), hoje, max: 3, vazio: 'Nenhuma tarefa aberta no TickTick para este caso.', pend: foraDoTickTick(f.tasks, T) })
-      .replace('</section>', feitas.length ? `<details class="org-mais-det" data-section="caso-feitas"><summary>Já feitas (${feitas.length})</summary><ul class="org-feitas">${feitas.map(t => `<li>${ICON.check}<span>${inline(t.text)}${t.done ? ` <small>${dm(t.done)}</small>` : ''}</span></li>`).join('')}</ul></details></section>` : '</section>');
+    // Próxima ação do TickTick saiu em 14/12/2026: ele vê as tarefas direto no TickTick. Fica só o histórico do que já foi feito.
+    const acao = feitas.length ? `<section class="area-card org-card"><details class="org-mais-det" data-section="caso-feitas"><summary>Já feitas (${feitas.length})</summary><ul class="org-feitas">${feitas.map(t => `<li>${ICON.check}<span>${inline(t.text)}${t.done ? ` <small>${dm(t.done)}</small>` : ''}</span></li>`).join('')}</ul></details></section>` : '';
     const outras = [...(P.intro ? [{ titulo: '', texto: P.intro }] : []), ...P.outras].map(o => `<section class="area-card org-card">${o.titulo ? `<div class="area-card-head"><h3>${h(plain(o.titulo))}</h3></div>` : ''}<div class="md">${md(o.texto, f.path, true)}</div></section>`).join('');
     const nums = numeros.length ? `<section class="area-card org-card"><div class="area-card-head"><h3>Números e protocolos <span class="org-n">${numeros.length}</span></h3>${numeros.length > 3 ? '<button type="button" class="area-link" data-caso-aba="docs">Ver todos →</button>' : ''}</div>${listaDeNumeros(numeros.slice(0, 3), f.path)}</section>` : '';
     const ult = P.linha.length ? `<section class="area-card org-card"><div class="area-card-head"><h3>Últimos acontecimentos</h3><button type="button" class="area-link" data-caso-aba="linha">Linha do tempo →</button></div>${linhaDoTempo(P.linha.slice(0, 3))}</section>` : '';
@@ -2607,7 +2578,7 @@ function enviarCaptura(f) {
   });
 }
 
-import { pnum } from './financas.mjs?v=149cc557800a';
+import { pnum } from './financas.mjs?v=0de0aefb0424';
 /* ─────────────── Como estou: o diário emocional, gravado direto no journal do mês ─────────────── */
 const JOURNAL_CAB = '| Data | Humor (1–5) | Emoção | Intensidade (0–10) | Gatilho | O que ajudou |';
 const celula = s => oneLine(s).replace(/\|/g, '/') || '—';

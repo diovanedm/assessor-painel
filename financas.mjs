@@ -1,4 +1,4 @@
-import { norm, pad, ymd } from './datas.mjs?v=149cc557800a';
+import { norm, pad, ymd } from './datas.mjs?v=0de0aefb0424';
 
 export const brl = v => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const brl0 = v => (v < 0 ? '−' : '') + 'R$ ' + Math.round(Math.abs(v)).toLocaleString('pt-BR');
