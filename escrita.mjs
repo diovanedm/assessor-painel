@@ -1,4 +1,4 @@
-import { norm, pymd } from './datas.mjs?v=0de0aefb0424';
+import { norm, pymd } from './datas.mjs?v=0d4f2be7b76a';
 
 /* ─────────────── Escrita na Memória (23/11/2026) ───────────────
    O painel volta a gravar nas notas, direto no lugar certo. Tudo aqui é texto → texto,
@@ -248,7 +248,11 @@ export function novoJournal({ mes, hoje }) {
 }
 /** Caso novo (projeto, processo): o modelo do repo, sem tarefas (elas ficam no TickTick). */
 export function novoCaso({ titulo, area, resumo, agora, hoje }) {
-  const nome = umaLinha(titulo), ag = umaLinha(agora);
+  const nome = umaLinha(titulo);
+  // Só o 1º parágrafo é o "Agora"; o resto da página fica embaixo, em "Onde está".
+  const [primeiro = '', ...mais] = limpo(agora).split(/\n\n/);
+  const ag = /^\s*([-*+#>|]|\d+[.)])/.test(primeiro) ? '' : umaLinha(primeiro);
+  const resto = paragrafos(ag ? mais.join('\n\n') : limpo(agora));
   return `${fm({ tipo: 'caso', area: area || 'pessoal', status: 'aberto', tags: `[${tag(nome)}]`, pessoas: '[]', resumo: valorFm(resumo) || valorFm(nome), atualizado: hoje })}
 # ${nome}
 
@@ -258,7 +262,7 @@ export function novoCaso({ titulo, area, resumo, agora, hoje }) {
 |---|---|---|---|
 
 ## Onde está
-${ag ? `\n**Agora (${ddmm(hoje)}):** ${ag}\n` : ''}
+${ag ? `\n**Agora (${ddmm(hoje)}):** ${ag}\n` : ''}${resto ? `\n${resto}\n` : ''}
 ## Contatos
 
 ## Linha do tempo
@@ -279,6 +283,25 @@ export function itensDoDia(texto, prefixo = '') {
     const sem = l.replace(/^([-*+]|\d+\.)\s+/, '');
     return `- ${prefixo && !sem.startsWith(prefixo) ? prefixo + ' ' : ''}${sem}`;
   });
+}
+/** Página inteira no registro do dia (17/12/2026): com título, o título é o item do dia e o texto
+    entra recuado embaixo dele; sem título, cada linha é um item e as listas mantêm o recuo. */
+export function itensDaPagina({ titulo = '', texto = '', prefixo = '' }) {
+  const nome = umaLinha(titulo), out = [];
+  let fence = false, lista = false;
+  for (const l of limpo(texto).split('\n')) {
+    if (/^\s*```/.test(l)) { fence = !fence; continue; }
+    if (!l.trim() || (!fence && /^\s*(-{3,}|\*{3,}|\|[\s:|-]+\|)\s*$/.test(l))) continue;
+    const m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(l);
+    const n = m && !fence ? Math.floor(m[1].length / 2) : 0;
+    const t = fence ? `\`${l.trim()}\`` : m ? m[3] : l.trim().replace(/^#{1,6}\s+(.*)$/, '**$1**').replace(/^>\s?/, '').replace(/^\||\|$/g, '').trim();
+    if (!t) continue;
+    out.push({ n: lista ? n : Math.min(n, 0), t });
+    lista = Boolean(m);
+  }
+  const com = t => prefixo && !t.startsWith(prefixo) ? `${prefixo} ${t}` : t;
+  if (!nome) return out.map(x => `${'  '.repeat(x.n)}- ${x.n ? x.t : com(x.t)}`);
+  return [`- ${com(`**${nome.replace(/\*\*/g, '')}**`)}`, ...out.map(x => `${'  '.repeat(x.n + 1)}- ${x.t}`)];
 }
 const secaoDoDia = (L, data) => secoes2(L).find(x => { const t = lerTitulo(x.titulo); return t.data === data && !t.titulo; });
 /** Itens na seção "## aaaa-mm-dd ddd" (cria na ordem certa), como o `cerebro.py diario`. */

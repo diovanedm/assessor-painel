@@ -1,6 +1,6 @@
 // Aba Projetos (22/11/2026): tudo que tem começo e fim (as notas de casos/), com o andamento de cada um.
 // Só leitura: o painel calcula a partir das notas; quem atualiza é o assessor.
-import { norm, pymd } from './datas.mjs?v=0de0aefb0424';
+import { norm, pymd } from './datas.mjs?v=0d4f2be7b76a';
 
 const ENCERRADO = /^(fechado|resolvido|concluido|encerrado)$/;
 const diasEntre = (a, b) => Math.round((pymd(b) - pymd(a)) / 864e5);

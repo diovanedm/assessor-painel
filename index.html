@@ -16,29 +16,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Baskervville:ital@0;1&display=swap" rel="stylesheet">
-<script src="./tema.js?v=0de0aefb0424"></script>
-<link rel="stylesheet" href="./painel.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./layout.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./areas.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./bem-estar.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./financas-ui.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./hoje.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./tarefas.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./alimentacao-ui.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./captura.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./espelho.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./projetos.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./organizar.css?v=0de0aefb0424">
-<link rel="stylesheet" href="./escrita.css?v=0de0aefb0424">
+<script src="./tema.js?v=0d4f2be7b76a"></script>
+<link rel="stylesheet" href="./painel.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./layout.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./areas.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./bem-estar.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./financas-ui.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./hoje.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./tarefas.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./alimentacao-ui.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./captura.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./espelho.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./projetos.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./organizar.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./escrita.css?v=0d4f2be7b76a">
+<link rel="stylesheet" href="./paginas.css?v=0d4f2be7b76a">
 </head>
 <body class="discreet">
 
 <div id="setup" class="setup" hidden></div>
 
 <div id="app" hidden>
+  <!-- MENU LATERAL: todas as páginas, em árvore -->
+  <aside class="lado" id="lado" aria-label="Páginas">
+    <div class="ld-cab"><a class="brand" href="#inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M16 5a11 11 0 0 1 9.5 16.5" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="25.5" cy="21.5" r="3.4" fill="var(--signal)"/></svg>Meu Assessor</a><button class="ib" id="fecharLado" aria-label="Esconder o menu" title="Esconder o menu (⌘\)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 6-6 6 6 6M18 6l-6 6 6 6"/></svg></button></div>
+    <nav class="ld-corpo" id="ladoCorpo" aria-label="Páginas"></nav>
+  </aside>
+  <div class="lado-veu" id="ladoVeu" hidden></div>
   <header class="top">
-    <a class="brand" href="#inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M16 5a11 11 0 0 1 9.5 16.5" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="25.5" cy="21.5" r="3.4" fill="var(--signal)"/></svg>Meu Assessor</a>
-    <nav class="nav" id="nav" aria-label="Páginas"></nav>
+    <button class="ib" id="abrirLado" aria-label="Abrir o menu de páginas" aria-controls="lado" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <nav class="trilha" id="trilha" aria-label="Onde você está"></nav>
     <button class="find" id="openFind" aria-label="Buscar nas notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar nas notas</span><kbd>⌘K</kbd></button>
     <div class="live idle" id="live" role="status" aria-live="polite"><span class="dot"></span><span id="liveTxt">conectando</span></div>
     <button class="ib" id="eye" aria-pressed="false" aria-label="Mostrar assuntos reservados" title="Mostrar ou esconder emocional, saúde e valores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="eyeSlash" d="M4 4l16 16"/></svg></button>
@@ -106,6 +113,11 @@
     <div class="area-page nota-page" id="notaPage"></div>
   </main>
 
+  <!-- ESCREVER: a página inteira -->
+  <main class="page ed-pagina" id="p-escrever" data-page="escrever" hidden>
+    <div id="escrever"></div>
+  </main>
+
   <nav class="tabbar" id="tabbar" aria-label="Páginas"></nav>
 </div>
 
@@ -128,6 +140,6 @@
 <div class="sheet-wrap" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="sheet-h"><h2 id="shTitle"></h2><button class="ib" id="shClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="shBody"></div></div></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script type="module" src="./painel.mjs?v=0de0aefb0424"></script>
+<script type="module" src="./painel.mjs?v=0d4f2be7b76a"></script>
 </body>
 </html>

@@ -1,19 +1,21 @@
 /* ─────────────── utilidades ─────────────── */
-import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=0de0aefb0424';
-import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=0de0aefb0424';
-import { visaoBemEstar } from './bem-estar.mjs?v=0de0aefb0424';
-import { blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=0de0aefb0424';
-import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=0de0aefb0424';
-import { humorRecente, marcosDaArea, nivelDeIngles, semanaDaArea, trilha } from './visual.mjs?v=0de0aefb0424';
-import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=0de0aefb0424';
-import { TICKTICK, tickTick, situacaoDaTarefa, partesDoTitulo, compromissosDaArea, semanaDosBlocos, progressoDasMetas, cardapio, diaDoCardapio, partesDoCaso } from './organizar.mjs?v=0de0aefb0424';
-import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=0de0aefb0424';
-import * as E from './escrita.mjs?v=0de0aefb0424';
+import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDoRegistro, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=0d4f2be7b76a';
+import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=0d4f2be7b76a';
+import { visaoBemEstar } from './bem-estar.mjs?v=0d4f2be7b76a';
+import { blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=0d4f2be7b76a';
+import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=0d4f2be7b76a';
+import { humorRecente, marcosDaArea, nivelDeIngles, semanaDaArea, trilha } from './visual.mjs?v=0d4f2be7b76a';
+import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=0d4f2be7b76a';
+import { TICKTICK, tickTick, situacaoDaTarefa, partesDoTitulo, compromissosDaArea, semanaDosBlocos, progressoDasMetas, cardapio, diaDoCardapio, partesDoCaso } from './organizar.mjs?v=0d4f2be7b76a';
+import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=0d4f2be7b76a';
+import * as E from './escrita.mjs?v=0d4f2be7b76a';
+import { criarEditor, TIPOS } from './editor.mjs?v=0d4f2be7b76a';
+import { destinoDaEscrita, linkDaEscrita, comRascunho, rascunhoVazio, nomeDoRascunho } from './paginas.mjs?v=0d4f2be7b76a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=0de0aefb0424';
+import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=0d4f2be7b76a';
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DOWL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -875,33 +877,134 @@ function render() {
   $('#eye').setAttribute('aria-pressed', String(!cfg.discreet));
   $('#eyeSlash').style.display = cfg.discreet ? '' : 'none';
   renderNav(); renderInicio(); renderProjetos(); renderSentir(); renderAlimentacao(); renderRegistrar(); renderRhythm(); renderAreas(); renderCases(); renderAreaPage();
-  renderNotaPage();
+  renderNotaPage(); renderEscrever(); renderLado();
   if (S.open) renderDrawer();
 }
 function renderNav() {
   const active = S.page === 'area' || S.page === 'nota' ? 'areas' : S.page;
-  $('#nav').innerHTML = PAGES.map(p => `<a href="#${p.id}"${active === p.id ? ' aria-current="page"' : ''}>${p.icon}<span>${p.nome}</span></a>`).join('');
-  const naMais = PAGES.some(p => p.mais && p.id === active);
-  $('#tabbar').innerHTML = PAGES.filter(p => !p.mais).map(p => `<a href="#${p.id}"${active === p.id ? ' aria-current="page"' : ''}>${p.icon}<span>${p.curto || p.nome}</span></a>`).join('') +
-    (PAGES.some(p => p.mais) ? `<a href="#" data-act="mais"${naMais ? ' aria-current="page"' : ''} aria-label="Mais opções">${MAIS_ICON}<span>Mais</span></a>` : '');
+  const aba = p => `<a href="#${p.id}"${active === p.id ? ' aria-current="page"' : ''}>${p.icon}<span>${p.curto || p.nome}</span></a>`;
+  const ps = PAGES.filter(p => !p.mais);
+  $('#tabbar').innerHTML = `${ps.slice(0, 2).map(aba).join('')}<a class="tab-nova" href="${linkNovaPagina()}" aria-label="Escrever uma página nova">${MAIS_PAGINA}<span>Escrever</span></a>${ps.slice(2).map(aba).join('')}`;
+}
+
+/* ─────────────── menu lateral: as páginas em árvore, como no Notion (17/12/2026) ───────────────
+   Área › pastas, tópicos e registros diários › cada registro. Só entra o que tem conteúdo. */
+const PAGINA_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6.5 3.5h7l4 4v13h-11Z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6"/></svg>';
+const PASTA_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg>';
+const SETA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const MAIS_PAGINA = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5h4L19 9a2 2 0 0 0 0-2.8L17.800 5A2 2 0 0 0 15 5L4.500 15.500Z"/><path d="m13.500 6.500 4 4"/></svg>';
+const LUPA_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+S.lado = Object.assign({ abertos: ['casos'], fechado: false }, LS.get(K + 'lado', {}));
+S.rascunhos = LS.get(K + 'rascunhos', {});
+const gravarLado = () => LS.set(K + 'lado', S.lado);
+const linkNovaPagina = () => linkDaEscrita({ area: S.areaRoute?.area || S.ed?.d.area || LS.get(K + 'edArea', '') });
+const areaVelada = area => cfg.discreet && VEIL.has(area) && !S.reveal.has('#area/' + area);
+const rotuloDoRegistro = r => r.temTitulo || !r.data ? r.rotulo.replace(/^📌\s*/u, '') : r.rotulo;
+/* Abre na árvore o caminho até a página atual (só quando a página muda: ele pode fechar depois). */
+function abrirCaminho() {
+  const R = S.areaRoute, abrir = [];
+  if (R?.area) abrir.push('a:' + R.area);
+  if (R?.chave) abrir.push('p:' + R.path);
+  if (S.notaPath?.startsWith('casos/') || R?.path?.startsWith('casos/')) abrir.push('casos');
+  const falta = abrir.filter(x => !S.lado.abertos.includes(x));
+  if (falta.length) { S.lado.abertos = [...S.lado.abertos, ...falta]; gravarLado(); }
+}
+function linhaDoLado({ id = '', n = 0, fim = '', href, icone, nome, atual = false, mais = '', dica = '', cor = '' }) {
+  const aberto = id && S.lado.abertos.includes(id);
+  return `<div class="ld-l${atual ? ' atual' : ''}" style="--n:${n}${cor ? `;--c:${cor}` : ''}">${id ? `<button type="button" class="ld-seta" data-lado="${h(id)}" aria-expanded="${aberto}" aria-label="${aberto ? 'Fechar' : 'Abrir'} ${h(nome)}">${SETA_ICON}</button>` : '<span class="ld-seta"></span>'}
+    <a href="${h(href)}"${atual ? ' aria-current="page"' : ''}><span class="ld-ic" aria-hidden="true">${icone}</span><span class="ld-nome">${h(nome)}</span>${fim ? `<small>${h(fim)}</small>` : ''}</a>${mais ? `<a class="ld-mais" href="${h(mais)}" aria-label="${h(dica)}" title="${h(dica)}">＋</a>` : ''}</div>`;
+}
+/* A página que o menu destaca: a que está na tela, ou a que está sendo editada. */
+const rotaDoLado = () => S.areaRoute || (S.page === 'escrever' && S.ed?.d.modo === 'editar' ? { area: S.ed.d.area, vista: 'nota', path: S.ed.d.path, chave: S.ed.d.chave } : {});
+function filhosDaArea(area) {
+  if (areaVelada(area)) return `<button type="button" class="ld-veu" data-reveal-area="${area}">${ICON.lock}<span>Reservado · mostrar</span></button>`;
+  const R = rotaDoLado(), C = contextoDaArea(area, '#area/' + area), T = topicosDaArea(C);
+  const nesta = R.area === area;
+  const out = [];
+  if (C.dias.length) out.push(linhaDoLado({ n: 1, href: `#area/${area}/dias`, icone: '📅', nome: area === 'emocional' ? 'Dia a dia' : 'Registros diários', atual: nesta && ['dias', 'dia'].includes(R.vista), mais: linkDaEscrita({ area }), dica: `Escrever no dia a dia de ${nomeDaArea(area)}` }));
+  for (const f of pastasDaArea(area)) {
+    const id = 'p:' + f.path, G = E.registrosDaNota(f.text), regs = [...G.fixados, ...E.ordenarRegistros(G.registros, ordemDa(f))];
+    out.push(linhaDoLado({ id: regs.length ? id : '', n: 1, href: linkDeRegistro(f.path), icone: PASTA_ICON, nome: plain(f.title), atual: nesta && R.path === f.path && !R.chave,
+      mais: linkDaEscrita({ area, destino: 'p:' + f.path }), dica: `Página nova em ${plain(f.title)}` }));
+    if (!regs.length || !S.lado.abertos.includes(id)) continue;
+    const MAX = 8, vis = regs.slice(0, MAX), noFim = nesta && R.path === f.path && R.chave && regs.findIndex(r => r.chave === R.chave) >= MAX ? regs.find(r => r.chave === R.chave) : null;
+    for (const r of noFim ? [...vis, noFim] : vis) out.push(linhaDoLado({ n: 2, href: linkDoRegistro(f.path, r.chave), icone: PAGINA_ICON, nome: plain(rotuloDoRegistro(r)), fim: r.data ? dm(r.data) : '', atual: nesta && R.path === f.path && R.chave === r.chave }));
+    if (regs.length > MAX) out.push(`<a class="ld-todos" style="--n:2" href="${h(linkDeRegistro(f.path))}">Ver todos (${regs.length})</a>`);
+  }
+  for (const t of TOPICOS) if (!['resumo', 'tarefas', 'agenda', 'pessoas'].includes(t.id) && T.n[t.id] > 0)
+    out.push(linhaDoLado({ n: 1, href: linkTopico(area, t.id), icone: t.emoji, nome: t.nome, atual: nesta && (R.vista === t.id || (R.path && R.path === pastaDoTopico(area, t.id)?.path)),
+      mais: TOPICOS_ESCRITA.includes(t.id) ? linkDaEscrita({ area, destino: 't:' + t.id }) : '', dica: `Escrever em ${t.nome}` }));
+  return out.join('') || '<p class="ld-vazio">Nenhuma página ainda</p>';
+}
+let lastLado = '';
+function renderLado() {
+  const el = $('#ladoCorpo');
+  if (!el) return;
+  document.body.classList.toggle('lado-fechado', S.lado.fechado);
+  const R = S.areaRoute, aberto = id => S.lado.abertos.includes(id);
+  const pag = p => `<a class="ld-p" href="#${p.id}"${S.page === p.id ? ' aria-current="page"' : ''}>${p.icon}<span>${p.nome}</span></a>`;
+  const rs = Object.entries(S.rascunhos).sort((a, b) => String(b[1].em).localeCompare(String(a[1].em)));
+  const casos = casosEmAndamento(S.files);
+  const casoAtual = S.notaPath || (R?.path?.startsWith('casos/') ? R.path : '');
+  const html = `<div class="ld-topo"><button type="button" class="ld-p" data-act="buscar">${LUPA_ICON}<span>Buscar</span><kbd>⌘K</kbd></button>
+      ${PAGES.map(pag).join('')}
+      <a class="ld-p ld-nova" href="${linkNovaPagina()}">${MAIS_PAGINA}<span>Página nova</span></a></div>
+    ${rs.length ? `<section><h2>Rascunhos</h2>${rs.map(([hash, r]) => `<div class="ld-l${location.hash === hash ? ' atual' : ''}" style="--n:0"><a href="${h(hash)}"${location.hash === hash ? ' aria-current="page"' : ''}><span class="ld-ic" aria-hidden="true">${PAGINA_ICON}</span><span class="ld-nome">${h(cfg.discreet && (r.sens || VEIL.has(r.area)) ? 'Rascunho reservado' : nomeDoRascunho(r))}</span></a></div>`).join('')}</section>` : ''}
+    <section><h2>Áreas</h2>${AREA_ORDER.map(a => linhaDoLado({ id: 'a:' + a, href: '#area/' + a, icone: AREAS[a].emoji, nome: AREAS[a].nome, atual: S.page === 'area' && R?.area === a && ['resumo', 'agenda', 'notas'].includes(R.vista),
+      mais: linkDaEscrita({ area: a }), dica: `Página nova em ${AREAS[a].nome}` }) + (aberto('a:' + a) ? `<div class="ld-filhos">${filhosDaArea(a)}</div>` : '')).join('')}</section>
+    <section><h2><button type="button" data-lado="casos" aria-expanded="${aberto('casos')}">Casos e projetos ${SETA_ICON}</button><a class="ld-mais" href="#escrever/caso" aria-label="Caso ou projeto novo" title="Caso ou projeto novo">＋</a></h2>
+      ${aberto('casos') ? casos.map(f => linhaDoLado({ href: linkDaNota(f.path, f.area, null, AREA_ORDER), icone: '📂', nome: plain(f.title), atual: casoAtual === f.path })).join('') || '<p class="ld-vazio">Nenhum caso aberto</p>' : ''}</section>`;
+  if (html === lastLado) return;
+  lastLado = html;
+  const foco = el.contains(document.activeElement) ? document.activeElement.dataset.lado : null;
+  el.innerHTML = html;
+  if (foco) $(`[data-lado="${CSS.escape(foco)}"]`, el)?.focus({ preventScroll: true });
+}
+function ladoNoCelular(abrir) {
+  document.body.classList.toggle('lado-on', abrir);
+  $('#ladoVeu').hidden = !abrir;
+  $('#abrirLado').setAttribute('aria-expanded', String(abrir));
+  if (abrir) { renderLado(); requestAnimationFrame(() => $('#ladoCorpo .atual, #ladoCorpo [aria-current]')?.scrollIntoView({ block: 'center' })); }
+}
+/* Caminho da página no topo: Trabalho / Daily / 12 dez. */
+function caminhoDaPagina() {
+  const R = S.areaRoute;
+  if (S.page === 'nota') return [['📂 Casos e projetos', '#projetos'], [plain((S.files[S.notaPath] || S.arquivados[S.notaPath])?.title || 'Nota'), '']];
+  if (S.page !== 'area' || !R) return [[PAGES.find(p => p.id === S.page)?.nome || 'Hoje', '']];
+  const c = [[`${AREAS[R.area].emoji} ${AREAS[R.area].nome}`, '#area/' + R.area]];
+  if (areaVelada(R.area) || ['resumo', 'agenda', 'notas'].includes(R.vista)) return c;
+  if (R.vista === 'nota') {
+    const f = S.files[R.path];
+    c.push([f ? plain(f.title) : 'Nota', ehTopico(f) ? linkTopico(R.area, f.meta.topico) : R.path ? linkDaNota(R.path, R.area, R.area, AREA_ORDER) : '']);
+    if (R.chave) c.push([plain(rotuloDoRegistro(registroDe(f, R.chave) || { rotulo: 'Registro' })), '']);
+  } else if (R.vista === 'dia') c.push(['Registros diários', `#area/${R.area}/dias`], [dayLabel(R.dia), '']);
+  else c.push([R.vista === 'dias' ? 'Registros diários' : TOPICOS.find(t => t.id === R.vista)?.nome || '', '']);
+  return c;
+}
+function renderTrilha() {
+  const c = caminhoDaPagina();
+  $('#trilha').innerHTML = c.map(([nome, href], i) => i === c.length - 1 ? `<span aria-current="page">${h(short(nome, 60))}</span>` : `<a href="${h(href)}">${h(short(nome, 40))}</a><i aria-hidden="true">/</i>`).join('');
 }
 function route() {
   let [id, sub] = location.hash.slice(1).split('/');
   // Finanças virou uma área da Memória como as outras (14/12/2026): o endereço antigo cai nela.
   if (id === 'financas') { history.replaceState(null, '', '#area/financas'); [id, sub] = ['area', 'financas']; }
   let area = destinoDaArea(location.hash, AREA_ORDER);
+  const escr = destinoDaEscrita(location.hash, AREA_ORDER);
   if (!id || id === 'hoje') id = 'inicio';
   const solta = area ? null : notaSolta(location.hash);
-  const p = area ? 'area' : solta ? 'nota' : id === 'area' ? 'areas' : PAGES.some(x => x.id === id) ? id : 'inicio';
-  const changed = p !== S.page || ((p === 'area' || p === 'nota') && location.hash !== S.areaHash);
+  const p = escr ? 'escrever' : area ? 'area' : solta ? 'nota' : id === 'area' ? 'areas' : PAGES.some(x => x.id === id) ? id : 'inicio';
+  const changed = p !== S.page || ((p === 'area' || p === 'nota' || p === 'escrever') && location.hash !== S.areaHash);
   S.notaPath = solta ? solta.path : null;
   if (changed && S.open) closeNote();
-  const previousArea = S.areaRoute?.area || null;
+  const previousArea = S.areaRoute?.area || S.ed?.d.area || null;
   const mesmaArea = changed && p === 'area' && S.page === 'area' && S.areaRoute?.area === area?.area;
-  const nextArea = area?.area || null;
+  // Escrever numa área reservada que ele já abriu não fecha a área.
+  const nextArea = area?.area || escr?.area || null;
   if (previousArea && previousArea !== nextArea) S.reveal.delete(`#area/${previousArea}`);
+  if (changed && S.ed) sairDaEscrita();
   S.areaRoute = area;
-  S.areaHash = area || solta ? location.hash : '';
+  S.areaHash = area || solta || escr ? location.hash : '';
   if (changed) S.voltas = (S.voltas || 0) + 1;
   if (changed) S.sumario = false;
   if (S.page === 'projetos' && p !== 'projetos') S.reveal.delete('#projetos');
@@ -915,17 +1018,23 @@ function route() {
   if (p === 'registrar') S.reg = 'captura';
   if (changed && p === 'alimentacao') S.aliRef = null;
   S.page = p;
+  if (changed && (area || solta)) abrirCaminho();
+  document.body.classList.toggle('escrevendo', p === 'escrever');
+  document.body.classList.toggle('pagina', p === 'escrever' || p === 'nota' || (p === 'area' && !['resumo', 'agenda', 'notas'].includes(area.vista)));
+  ladoNoCelular(false);
   closeSheet();
   for (const el of $$('.page')) el.hidden = el.dataset.page !== p;
   renderNav();
   renderAreaPage();
   renderNotaPage();
+  renderEscrever();
+  renderLado();
   if (p === 'projetos') renderProjetos();
   if (p === 'alimentacao') renderAlimentacao();
   if (p === 'registrar') renderRegistrar();
   if (p === 'sentir') renderSentir();
   const notaAberta = S.files[area?.path || S.notaPath];
-  document.title = `${notaAberta ? plain(notaAberta.title) : area ? AREAS[area.area].nome : PAGES.find(page => page.id === p)?.nome || 'Hoje'} · Meu Assessor`;
+  document.title = `${p === 'escrever' ? 'Escrever' : notaAberta ? plain(notaAberta.title) : area ? AREAS[area.area].nome : PAGES.find(page => page.id === p)?.nome || 'Hoje'} · Meu Assessor`;
   if (changed) {
     // Dentro da mesma área: só sobe até o começo do conteúdo se ele ficou acima da tela.
     const main = mesmaArea && $('#areaPage .area-main');
@@ -960,7 +1069,7 @@ function seloTickTick(sit, id) {
 }
 const isChecked = g => { const o = taskOv(g); if (o) return o.kind === 'feita'; const s = situacaoDoGrupo(g); return s === 'feita' || s === 'fechada'; };
 const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9') || (b.prio === 'alta') - (a.prio === 'alta');
-import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=0de0aefb0424';
+import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=0d4f2be7b76a';
 function estadoTarefa(g) {
   if (g.nova) return { feita:false, data:'' };
   const item = taskOv(g);
@@ -1702,6 +1811,7 @@ function renderNotaPage() {
   el.style.setProperty('--area-accent', areaColor(f?.area));
   const corpo = !f ? `<p class="area-card">${S.head ? 'Esta nota não foi encontrada.' : 'Carregando a nota…'}</p>` : notaVelada(f) ? veuDaNota(f) : f.path.startsWith('casos/') ? paginaDoCaso(f) : leituraDaNota(f);
   const aviso = arquivada(f) ? `<p class="nota-arquivada" role="note">📦 <b>Arquivado</b>${dataBR(f.meta.arquivado) ? ` em ${dataBR(f.meta.arquivado)}` : ''}. Conteúdo antigo, só pra consulta.</p>` : '';
+  renderTrilha();
   const markup = `${voltarDaNota('#areas')}<div class="area-main nota-solta">${aviso}${corpo}</div>`;
   if (same && markup === lastNotaMarkup) return;
   lastNotaMarkup = markup;
@@ -1712,6 +1822,7 @@ function renderNotaPage() {
 let lastAreaMarkup = '';
 function renderAreaPage() {
   const el = $('#areaPage'), route = S.areaRoute;
+  if (S.page !== 'nota') renderTrilha();
   if (S.page !== 'area' || !route) {
     if (el.childElementCount) el.replaceChildren();
     lastAreaMarkup = '';
@@ -1731,7 +1842,7 @@ function renderAreaPage() {
   el.style.setProperty('--area-accent', areaColor(area));
   const hide = cfg.discreet && S.reveal.has(base) ? `<button class="btn ghost" data-ocultar-area="${area}">Ocultar área</button>` : '';
   const head = `<a class="area-back" href="#areas"><span aria-hidden="true">←</span> Todas as áreas</a>
-    <div class="area-heading"><h1 tabindex="-1">${label}</h1><div class="area-tools">${hide}${gate ? '' : botaoRegistrar(area)}</div></div>`;
+    <div class="area-heading"><h1 tabindex="-1"><span class="area-emoji" aria-hidden="true">${AREAS[area].emoji}</span>${label}</h1><div class="area-tools">${hide}${gate ? '' : botaoRegistrar(area)}</div></div>`;
   let markup;
   if (gate) {
     markup = head + `<div class="area-gate">${ICON.lock}<h2>Área reservada</h2><p>O modo discreto está ativo.</p><button class="btn" data-reveal-area="${area}">Mostrar esta área</button></div>`;
@@ -1740,17 +1851,19 @@ function renderAreaPage() {
     let titulo = '', corpo;
     // Abas (Visão geral, Agenda, Notas). Tópico, dia e nota ficam dentro de "Notas", com o caminho de volta.
     const naAba = ['resumo', 'agenda', 'notas'].includes(route.vista);
-    const voltaNotas = `<a class="org-crumb" href="${linkTopico(area, 'notas')}"><span aria-hidden="true">←</span> Notas</a>`;
     if (route.vista === 'nota') {
       const f = S.files[route.path];
       corpo = !f ? `<p class="area-card">${S.head ? 'Esta nota não foi encontrada.' : 'Carregando a nota…'}</p>` : notaVelada(f, base) ? veuDaNota(f)
-        : f.path.startsWith('casos/') ? paginaDoCaso(f) : ehNotaDePasta(f, area) ? paginaDaPasta(f, area) : leituraDaNota(f);
+        : f.path.startsWith('casos/') ? paginaDoCaso(f) : route.chave && ehNotaDePasta(f, area) ? paginaDoRegistro(f, area, route.chave) : ehNotaDePasta(f, area) ? paginaDaPasta(f, area) : leituraDaNota(f);
     } else {
       const t = TOPICOS.find(x => x.id === route.vista);
-      if (!naAba) titulo = `${voltaNotas}<h2 class="topico-titulo">${t ? `${t.emoji} ${t.nome}` : route.vista === 'dias' ? '📅 Registros diários' : `📅 ${diaLongo(route.dia)}`}</h2>`;
+      if (!naAba) titulo = `<h2 class="topico-titulo">${t ? `${t.emoji} ${t.nome}` : route.vista === 'dias' ? '📅 Registros diários' : `📅 ${diaLongo(route.dia)}`}</h2>`;
       corpo = S.head || Object.keys(S.files).length ? corpoDoTopico(C, T, route) : '<p class="area-card">Carregando suas notas…</p>';
     }
-    markup = head + abasDaArea(area, route) + `<div class="area-main org-main">${route.vista === 'nota' ? voltarDaNota(base) : ''}${titulo}${corpo}</div>`;
+    // Pasta, registro, tópico, dia e caso são páginas próprias: sem o título e as abas da área em cima (17/12/2026).
+    const pai = caminhoDaPagina().slice(0, -1).pop();
+    markup = naAba ? head + abasDaArea(area, route) + `<div class="area-main org-main">${corpo}</div>`
+      : `${pai ? `<a class="area-back pg-volta" href="${h(pai[1])}"><span aria-hidden="true">←</span> ${h(pai[0])}</a>` : ''}<div class="area-main org-main pg">${titulo}${corpo}</div>`;
   }
   el.classList.remove('sumario-on');
   if (same && markup === lastAreaMarkup) return;
@@ -2578,7 +2691,7 @@ function enviarCaptura(f) {
   });
 }
 
-import { pnum } from './financas.mjs?v=0de0aefb0424';
+import { pnum } from './financas.mjs?v=0d4f2be7b76a';
 /* ─────────────── Como estou: o diário emocional, gravado direto no journal do mês ─────────────── */
 const JOURNAL_CAB = '| Data | Humor (1–5) | Emoção | Intensidade (0–10) | Gatilho | O que ajudou |';
 const celula = s => oneLine(s).replace(/\|/g, '/') || '—';
@@ -2937,7 +3050,10 @@ const pastasDaArea = area => Object.values(S.files).filter(f => ehNotaDePasta(f,
 const stemsDoCofre = () => new Set(Object.values(S.todos).map(f => f.stem.toLowerCase()));
 const nomeDaArea = area => AREAS[area]?.nome || 'Pessoal';
 const registroDe = (f, chave) => { if (!f) return null; const R = E.registrosDaNota(f.text); return [...R.fixados, ...R.registros].find(r => r.chave === chave) || null; };
-function ir(hash) { if (location.hash !== hash) location.hash = hash; else { render(); } }
+function ir(hash) {
+  // Depois de guardar, a página de escrever sai do histórico: "voltar" não reabre o que já foi.
+  if (S.page === 'escrever' && S.ed?.salvo && location.hash !== hash) { location.replace(hash); return; }
+  if (location.hash !== hash) location.hash = hash; else { render(); } }
 S.ordemPasta = LS.get(K + 'ordem', {});
 S.realce = null;
 
@@ -2973,13 +3089,11 @@ const itemDeMenu = (attrs, e, t, d) => `<li><button type="button" ${attrs}><span
 function menuRegistrar(area) {
   const a = acao => `data-escrever="${acao}" data-area="${area}"`;
   return `<ul class="menu esc-menu">
-    ${itemDeMenu(a('dia'), '📅', area === 'emocional' ? 'Como estou hoje' : 'Registro do dia', area === 'emocional' ? 'Vai pro seu diário emocional do mês' : 'O que você fez ou o que aconteceu')}
-    ${itemDeMenu(a('registro'), '📝', 'Registro numa pasta', 'Num assunto da área, com data e título')}
-    ${itemDeMenu(a('meta'), '🎯', 'Meta do trimestre', 'Onde está e onde quer chegar')}
-    ${itemDeMenu(a('topicos'), '🧩', 'Tópico', 'Combinados, decisões, ideias, perguntas…')}
+    ${itemDeMenu(a('topicos'), '🧩', 'Página num tópico', 'Combinados, decisões, ideias, perguntas…')}
     ${itemDeMenu(a('agora'), '✏️', 'Agora e Importante', 'Como esta área está agora')}
-    ${itemDeMenu(a('pasta'), '📁', 'Pasta nova', 'Um lugar pra juntar registros do mesmo assunto')}
     ${itemDeMenu(a('caso'), '📂', 'Caso ou projeto', 'Algo com começo e fim')}
+    ${itemDeMenu(a('pasta'), '📁', 'Pasta nova', 'Um lugar pra juntar páginas do mesmo assunto')}
+    ${itemDeMenu(a('meta'), '🎯', 'Meta do trimestre', 'Onde está e onde quer chegar')}
   </ul><p class="menu-nota">Vai direto pro lugar certo. ${AVISO_REVISAO}</p>`;
 }
 const menuTopicos = area => `<ul class="menu esc-menu">${TOPICOS_ESCRITA.map(id => itemDeMenu(`data-escrever="topico" data-area="${area}" data-topico="${id}"`, emojiTopico(id), h(nomeTopico(id)), h(DICA_TOPICO[id]))).join('')}
@@ -2998,34 +3112,6 @@ function menuPasta(area, path) {
 }
 
 /* ── formulários ── */
-function formDia(area, data) {
-  const emo = area === 'emocional';
-  return `<form class="f2 esc" data-form="esc-dia" data-area="${area}" autocomplete="off">
-    ${campoData('data', 'Dia', data)}
-    ${emo ? campoLinha('titulo', opcional('Título'), '', { exemplo: 'Ex.: Ansiedade antes da daily' })
-      : escolha('tipo', 'Como foi', [['', '📝 Anotação'], ['✅', '✅ Fiz'], ['❌', '❌ Não fiz']], '')}
-    ${campoTexto('texto', emo ? 'Como você está' : 'O que aconteceu', '', { linhas: 6, obrigatorio: true,
-      exemplo: emo ? 'O que aconteceu, o que sentiu, o que pensou…' : 'Uma coisa por linha',
-      dica: emo ? `Vai pro seu diário emocional do mês. ${AVISO_REVISAO}` : `Cada linha vira um item do dia. ${AVISO_REVISAO}` })}
-    ${rodape('Guardar')}</form>`;
-}
-function formRegistro({ area, path = '', topico = '', chave = '' }) {
-  const f = path ? S.files[path] : null;
-  const r = chave ? registroDe(f, chave) : null;
-  const tituloAtual = r ? (r.data ? (r.temTitulo ? r.rotulo : '') : r.titulo) : '';
-  let pasta = '';
-  if (!path && !topico) {
-    const tem = pastasDaArea(area).length > 0;
-    pasta = `<div class="field"><label for="esc-pasta">Pasta</label><select id="esc-pasta" name="pasta" data-esc-pasta>${opcoesDePasta(area)}</select></div>${campoPastaNova(!tem)}`;
-  }
-  const top = Boolean(topico);
-  return `<form class="f2 esc" data-form="esc-registro" data-area="${area}" data-path="${h(path)}" data-topico="${h(topico)}" data-chave="${h(chave)}" autocomplete="off">
-    ${pasta}
-    ${campoLinha('titulo', top ? 'O que é' : opcional('Título'), tituloAtual, { obrigatorio: top, exemplo: top ? EXEMPLO_TOPICO[topico] : 'Ex.: Conversa com o Paulo' })}
-    ${r && !r.data ? '' : campoData('data', 'Dia', r?.data)}
-    ${campoTexto('texto', top ? opcional('Detalhes') : 'Texto', r?.texto || '', { linhas: top ? 3 : 7, dica: AVISO_REVISAO })}
-    ${rodape(chave ? 'Guardar' : 'Guardar registro')}</form>`;
-}
 function formPasta(area) {
   return `<form class="f2 esc" data-form="esc-pasta" data-area="${area}" autocomplete="off">
     ${campoLinha('nome', 'Nome da pasta', '', { obrigatorio: true, exemplo: area === 'emocional' ? 'Ex.: Como me sinto' : 'Ex.: Reuniões com o Paulo' })}
@@ -3041,29 +3127,12 @@ function formMeta(area, path = '', meta = null) {
     <p class="hint">Com número nos dois, vira barra de progresso.</p>
     ${rodape(meta ? 'Guardar' : 'Guardar meta', meta ? `<button type="button" class="btn ghost" data-escrever="meta-tirar" data-area="${area}" data-path="${h(path)}" data-meta="${h(meta.meta)}"><b>Tirar meta</b></button>` : '')}</form>`;
 }
-function formAgora(area) {
-  const t = S.files[notaPrincipal(area)]?.text || '';
-  return `<form class="f2 esc" data-form="esc-agora" data-area="${area}" autocomplete="off">
-    ${campoTexto('agora', 'Agora', E.textoDaSecao(t, 'Agora'), { linhas: 5, exemplo: '- O que está acontecendo nesta área agora', dica: 'Em tópicos, cada um começando com “- ”.' })}
-    ${campoTexto('importante', 'Importante', E.textoDaSecao(t, 'Importante'), { linhas: 4, exemplo: '- O que não pode esquecer', dica: `Deixar vazio tira a seção. ${AVISO_REVISAO}` })}
-    ${rodape('Guardar')}</form>`;
-}
-function formCaso(area = '') {
-  return `<form class="f2 esc" data-form="esc-caso" autocomplete="off">
-    ${campoLinha('nome', 'Nome', '', { obrigatorio: true, exemplo: 'Ex.: Conserto da geladeira' })}
-    <div class="field"><label for="esc-area">Área</label><select id="esc-area" name="area">${opcoesDeArea(AREAS[area] ? area : 'pessoal', { pessoal: true })}</select></div>
-    ${campoTexto('resumo', 'O que é', '', { linhas: 2, obrigatorio: true, exemplo: 'Ex.: A geladeira parou de gelar; está na garantia' })}
-    ${campoTexto('agora', opcional('Onde está agora'), '', { linhas: 2, exemplo: 'Ex.: Abri o chamado; espero o técnico', dica: `Aparece em Projetos. ${AVISO_REVISAO}` })}
-    ${rodape('Criar caso')}</form>`;
-}
 const STATUS_CASO = [['em andamento', '🟢 Em andamento'], ['esperando', '🟡 Esperando alguém'], ['parado', '⚪ Parado'], ['fechado', '✅ Concluído']];
 const TITULO_CASO = { acontecimento: '＋ Acontecimento', agora: '✏️ Onde está agora', numero: '＋ Número', contato: '＋ Contato', status: 'Situação' };
 function formCasoAcao(tipo, path) {
   const f = S.files[path];
   if (!f) return '<p class="area-empty">Esse caso não está mais aqui.</p>';
   const abre = `<form class="f2 esc" data-form="esc-caso-${tipo}" data-path="${h(path)}" autocomplete="off">`;
-  if (tipo === 'acontecimento') return `${abre}${campoData('data', 'Dia')}${campoTexto('texto', 'O que aconteceu', '', { linhas: 3, obrigatorio: true, exemplo: 'Ex.: Liguei e falei com a Ana; protocolo 123', dica: AVISO_REVISAO })}${rodape('Guardar')}</form>`;
-  if (tipo === 'agora') return `${abre}${campoTexto('texto', 'Onde está agora', plain(partesDoCaso(f.body).onde?.agora?.texto || ''), { linhas: 4, obrigatorio: true, exemplo: 'O que já foi feito, com quem está a bola e o próximo passo', dica: `O “Agora” de antes vai pro histórico. ${AVISO_REVISAO}` })}${rodape('Guardar')}</form>`;
   if (tipo === 'numero') return `${abre}${campoLinha('numero', 'Número', '', { obrigatorio: true, exemplo: 'Ex.: OS 4155232' })}${campoLinha('oque', 'O quê', '', { exemplo: 'Ex.: Ordem de serviço' })}${campoLinha('onde', opcional('Onde está'), '', { exemplo: 'Ex.: E-mail da Samsung' })}${campoData('data', 'Dia')}${rodape('Guardar')}</form>`;
   if (tipo === 'contato') return `${abre}${campoLinha('texto', 'Contato', '', { obrigatorio: true, exemplo: 'Ex.: Ana (Samsung) · 0800 000 0000' })}${rodape('Guardar')}</form>`;
   const atual = situacaoDoCaso(f.meta.status);
@@ -3086,13 +3155,15 @@ const formRenomear = (area, path) => `<form class="f2 esc" data-form="esc-renome
 /* ── gravar: o lugar certo + o aviso ✍️ pro assessor, num commit só ── */
 function gravarNaMemoria(form, { ops, area, sens = SENS.has(area), aviso, msg, ok, depois }) {
   const btn = form?.querySelector('[type=submit]');
+  const ed = form?.classList.contains('ed') ? S.ed : null, onde = location.hash;
+  if (ed) travarEscrita(ed, true);
   if (btn) { btn.disabled = true; btn.dataset.rotulo = btn.textContent; btn.textContent = 'Guardando…'; }
   const n = now();
   const item = E.itemDaCaixa(ymd(n), hm(n), aviso);
   const commit = sens ? `${SENS.has(area) ? area : 'emocional'}: registro atualizado` : `painel: ${msg}`;
   return writeMany([...ops, { path: sens ? RESERVADA : CAIXA, transform: base => E.naCaixa(base ?? caixaTemplate(sens), item) }], commit, {
-    onOk(r) { closeSheet(); if (ok) toast(ok); depois?.(r); const marca = S.realce; if (marca) setTimeout(() => { if (S.realce === marca) S.realce = null; }, 8000); },
-    onErr(e) { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.rotulo || 'Guardar'; } toastErr(e, 'Não guardei'); },
+    onOk(r) { closeSheet(); if (ed) { ed.salvo = true; tirarRascunho(ed.hash); } if (ok) toast(ok); if (!ed || location.hash === onde) depois?.(r); const marca = S.realce; if (marca) setTimeout(() => { if (S.realce === marca) S.realce = null; }, 8000); },
+    onErr(e) { if (ed) travarEscrita(ed, false); if (btn) { btn.disabled = false; btn.textContent = btn.dataset.rotulo || 'Guardar'; } toastErr(e, 'Não guardei'); },
   });
 }
 const precisa = (campoEl, ok) => { if (ok) return true; campoEl?.focus(); return false; };
@@ -3100,18 +3171,19 @@ const semNota = base => { if (base == null) throw erro('sumiu'); return base; };
 
 function salvarDia(f) {
   const area = f.dataset.area, data = f.elements.data.value || ymd(now()), texto = f.elements.texto.value;
-  if (!precisa(f.elements.texto, E.limpo(texto))) return;
+  const tituloDia = f.elements.titulo?.value || '';
+  if (!precisa(f.elements.texto, E.limpo(texto) || (area !== 'emocional' && E.umaLinha(tituloDia)))) return;
   const mes = data.slice(0, 7), hoje = ymd(now()), diario = `diario/diario-${mes}.md`;
   if (area === 'emocional') {
-    const titulo = f.elements.titulo?.value || '', path = `areas/emocional/journal-${mes}.md`;
+    const titulo = tituloDia, path = `areas/emocional/journal-${mes}.md`;
     return gravarNaMemoria(f, {
       area, ops: [{ path, transform: base => E.acrescentarRegistro(base ?? E.novoJournal({ mes, hoje }), { data, titulo, texto }) },
         { path: diario, transform: base => E.diaTem(base, data, 'Registro emocional') ? base : E.noDia(base ?? E.novoDiario({ mes, hoje }), data, ['- 📓 Registro emocional feito pelo painel (no journal)']) }],
       aviso: `✍️ Registro do dia no painel (${dm(data)}) → ${path}`, ok: `Guardado no seu diário emocional. ${AVISO_REVISAO}`,
-      depois: r => { S.realce = { path, chave: E.chaveDoNovo(r.textos[path], data, titulo) }; ir(linkDeRegistro(path)); },
+      depois: r => { ir(linkDoRegistro(path, E.chaveDoNovo(r.textos[path], data, titulo))); },
     });
   }
-  const itens = E.itensDoDia(texto, picked(f, 'tipo'));
+  const itens = E.itensDaPagina({ titulo: tituloDia, texto, prefixo: picked(f, 'tipo') });
   const path = `areas/${area}/registros-${area}-${mes}.md`;
   return gravarNaMemoria(f, {
     area, ops: [{ path, transform: base => E.noDia(base ?? E.novoRegistroDoMes({ area, mes, hoje }), data, itens) },
@@ -3131,7 +3203,7 @@ function salvarRegistro(f) {
     return gravarNaMemoria(f, {
       area, sens: nf?.sens || SENS.has(area), ops: [{ path: fixo, transform: base => E.trocarRegistro(semNota(base), chave, { data, titulo, texto }) }],
       aviso: `✍️ Editou no painel: "${resumo}" → ${fixo}`, msg: `${nomeDaArea(area).toLowerCase()} — registro editado em ${plain(nf?.title || '')}`, ok: 'Registro atualizado.',
-      depois: r => { S.realce = { path: fixo, chave: E.chaveDoNovo(r.textos[fixo], data, data ? titulo : titulo || registroDe(nf, chave)?.titulo) }; },
+      depois: r => ir(linkDoRegistro(fixo, E.chaveDoNovo(r.textos[fixo], data, data ? titulo : titulo || E.lerTitulo(chave.replace(/§\d+$/, '')).titulo))),
     });
   }
   let path = fixo, criar = null;
@@ -3154,7 +3226,7 @@ function salvarRegistro(f) {
     area, ops: [{ path, transform: base => E.acrescentarRegistro(base ?? E.novaPasta({ area, hoje, ...criar }), { data, titulo, texto }) }],
     aviso: `✍️ ${criar ? 'Pasta nova e registro' : 'Registro'} no painel: "${resumo}" (${dm(data)}) → ${path}`,
     msg: `${nomeDaArea(area).toLowerCase()} — registro em ${nomePasta}`, ok: `Guardado em ${nomePasta}. ${AVISO_REVISAO}`,
-    depois: r => { S.realce = { path, chave: E.chaveDoNovo(r.textos[path], data, titulo) }; ir(topico ? linkTopico(area, topico) : linkDeRegistro(path)); },
+    depois: r => { S.realce = { path, chave: E.chaveDoNovo(r.textos[path], data, titulo) }; ir(linkDoRegistro(path, E.chaveDoNovo(r.textos[path], data, titulo))); },
   });
 }
 function salvarPasta(f) {
@@ -3164,7 +3236,7 @@ function salvarPasta(f) {
   return gravarNaMemoria(f, {
     area, ops: [{ path, transform: base => base ?? E.novaPasta({ area, titulo: nome, ordem, resumo, hoje: ymd(now()) }) }],
     aviso: `✍️ Pasta nova no painel: "${E.umaLinha(nome)}" → ${path}`, msg: `${nomeDaArea(area).toLowerCase()} — pasta nova ${E.umaLinha(nome)}`,
-    ok: 'Pasta criada. Toque em “＋ Novo registro” pra escrever.', depois: () => ir(linkDeRegistro(path)),
+    ok: 'Pasta criada. Toque em “＋ Página nova” pra escrever.', depois: () => ir(linkDeRegistro(path)),
   });
 }
 function salvarMeta(f) {
@@ -3189,7 +3261,7 @@ function salvarAgora(f) {
   const area = f.dataset.area, path = notaPrincipal(area), atual = S.files[path]?.text || '';
   const agora = f.elements.agora.value, imp = f.elements.importante.value;
   const mudouA = E.limpo(agora) !== E.textoDaSecao(atual, 'Agora'), mudouI = E.limpo(imp) !== E.textoDaSecao(atual, 'Importante');
-  if (!mudouA && !mudouI) { closeSheet(); toast('Nada mudou.'); return; }
+  if (!mudouA && !mudouI) { closeSheet(); toast('Nada mudou.'); if (S.ed) { S.ed.salvo = true; tirarRascunho(S.ed.hash); ir(`#area/${area}`); } return; }
   return gravarNaMemoria(f, {
     area, ops: [{ path, transform: base => {
       let t = base ?? E.novaNotaPrincipal({ area, hoje: ymd(now()) });
@@ -3203,10 +3275,10 @@ function salvarAgora(f) {
 }
 function salvarCaso(f) {
   const nome = f.elements.nome.value, area = f.elements.area.value, resumo = f.elements.resumo.value, agora = f.elements.agora.value;
-  if (!precisa(f.elements.nome, E.umaLinha(nome)) || !precisa(f.elements.resumo, E.umaLinha(resumo))) return;
+  if (!precisa(f.elements.nome, E.umaLinha(nome))) return;
   const path = `casos/${E.nomeLivre(E.slug(nome), stemsDoCofre())}.md`;
   return gravarNaMemoria(f, {
-    area, ops: [{ path, transform: base => base ?? E.novoCaso({ titulo: nome, area, resumo, agora, hoje: ymd(now()) }) }],
+    area, ops: [{ path, transform: base => base ?? E.novoCaso({ titulo: nome, area, resumo: resumo || short(plain((E.limpo(agora).split('\n')[0] || '').replace(/^([-*#>]+|\d+\.)\s+/, '')), 140), agora, hoje: ymd(now()) }) }],
     aviso: `✍️ Caso novo no painel: "${E.umaLinha(nome)}" → ${path}`, msg: `caso novo — ${E.umaLinha(nome)}`,
     ok: 'Caso criado. Ele aparece em Projetos.', depois: () => ir(linkDaNota(path, area, null, AREA_ORDER)),
   });
@@ -3242,7 +3314,7 @@ function salvarCasoAcao(f, tipo) {
     aviso = st === 'fechado' ? `✍️ Concluiu o caso no painel (revisar as tarefas abertas) → ${path}` : `✍️ Situação do caso no painel: ${st} → ${path}`;
     ok = st === 'fechado' ? 'Caso concluído.' : 'Situação atualizada.';
   }
-  return gravarNaMemoria(f, { area: cf.area, sens: cf.sens, ops: [{ path, transform: base => transform(semNota(base)) }], aviso, msg: `caso ${nome} — ${TITULO_CASO[tipo].replace(/^\W+\s*/u, '').toLowerCase()}`, ok });
+  return gravarNaMemoria(f, { area: cf.area, sens: cf.sens, ops: [{ path, transform: base => transform(semNota(base)) }], aviso, msg: `caso ${nome} — ${TITULO_CASO[tipo].replace(/^\W+\s*/u, '').toLowerCase()}`, ok, depois: () => { if (S.page === 'escrever') ir(linkDaNota(path, cf.area, null, AREA_ORDER)); } });
 }
 function moverRegistro(f) {
   const origem = f.dataset.path, chave = f.dataset.chave, fo = S.files[origem];
@@ -3262,7 +3334,7 @@ function moverRegistro(f) {
       { path: destino, transform: base => E.porBloco(base ?? E.novaPasta({ area: areaDestino, titulo: criar || nomeDestino, hoje: ymd(now()) }), bloco) }],
     aviso: `↪️ Moveu no painel: "${short(rot, 60)}" de ${origem} → ${destino}`, msg: `${nomeDaArea(areaOrigem).toLowerCase()} — registro movido pra ${nomeDestino}`,
     ok: `Movido pra ${nomeDestino}.`,
-    depois: r => { S.realce = { path: destino, chave: E.chaveDoTitulo(r.textos[destino], bloco[0].replace(/^##\s+/, '')) }; ir(linkDeRegistro(destino)); },
+    depois: r => { S.realce = { path: destino, chave: E.chaveDoTitulo(r.textos[destino], bloco[0].replace(/^##\s+/, '')) }; ir(linkDoRegistro(destino, S.realce.chave)); },
   });
 }
 function arquivarRegistro(area, origem, chave) {
@@ -3273,7 +3345,7 @@ function arquivarRegistro(area, origem, chave) {
     area, ops: [{ path: origem, transform: base => { const r = E.tirarRegistro(semNota(base), chave); bloco = r.bloco; return r.texto; } },
       { path: arq, transform: base => E.porBloco(base ?? E.novoArquivo({ area, hoje }), E.blocoArquivado(bloco, hoje, fo?.stem || origem)) }],
     aviso: `🗄️ Arquivou no painel: "${short(rot, 60)}" (de ${origem}) → ${arq}`, msg: `${nomeDaArea(area).toLowerCase()} — registro arquivado`,
-    ok: 'Arquivado. Saiu da pasta; a busca ainda acha.',
+    ok: 'Arquivado. Saiu da pasta; a busca ainda acha.', depois: () => { if (S.areaRoute?.chave === chave) ir(linkDeRegistro(origem)); },
   });
 }
 function arquivarPasta(area, path) {
@@ -3309,6 +3381,7 @@ function renomearPasta(f) {
 }
 function enviarEscrita(f, kind) {
   if (f.querySelector('[type=submit]')?.disabled) return;
+  if (kind === 'esc-pagina') return guardarPagina(f);
   const acoes = { 'esc-dia': salvarDia, 'esc-registro': salvarRegistro, 'esc-pasta': salvarPasta, 'esc-meta': salvarMeta, 'esc-agora': salvarAgora,
     'esc-caso': salvarCaso, 'esc-mover': moverRegistro, 'esc-mover-pasta': moverPasta, 'esc-renomear': renomearPasta };
   if (acoes[kind]) return acoes[kind](f);
@@ -3326,10 +3399,11 @@ function confirmar(t) {
 function acaoDeEscrita(t, d) {
   const a = d.escrever, area = d.area || S.areaRoute?.area || '', nomeA = nomeDaArea(area);
   const abrir = (titulo, html, focus) => openSheet(titulo, html, focus ? { focus } : {});
+  // Escrever é sempre numa página inteira (17/12/2026); a folha ficou só pra menus e campos de uma linha.
   if (a === 'menu') return abrir(`Registrar em ${nomeA}`, menuRegistrar(area));
-  if (a === 'dia') return abrir(area === 'emocional' ? 'Como estou hoje' : `Registro do dia · ${nomeA}`, formDia(area, d.data), 'textarea');
-  if (a === 'registro') { const f = d.path && S.files[d.path]; return abrir(f ? `Novo registro · ${plain(f.title)}` : `Registro em ${nomeA}`, formRegistro({ area, path: d.path || '' }), f ? 'input[name=titulo]' : null); }
-  if (a === 'editar') return abrir('Editar registro', formRegistro({ area, path: d.path, chave: d.chave }), 'textarea');
+  if (a === 'dia') return ir(linkDaEscrita({ area, data: d.data || '' }));
+  if (a === 'registro') return ir(linkDaEscrita({ area, destino: d.path ? 'p:' + d.path : 'dia' }));
+  if (a === 'editar') return ir(linkDaEscrita({ modo: 'editar', area, path: d.path, chave: d.chave }));
   if (a === 'mover') return abrir('Mover registro', formMover(area, d.path, d.chave));
   if (a === 'arquivar') return confirmar(t) && arquivarRegistro(area, d.path, d.chave);
   if (a === 'meta') return abrir(`Meta do trimestre · ${nomeA}`, formMeta(area), 'input[name=meta]');
@@ -3339,10 +3413,11 @@ function acaoDeEscrita(t, d) {
   }
   if (a === 'meta-tirar') return confirmar(t) && tirarMetaDaArea(area, d.path, d.meta);
   if (a === 'topicos') return abrir(`Tópico em ${nomeA}`, menuTopicos(area));
-  if (a === 'topico') return abrir(`${emojiTopico(d.topico)} ${nomeTopico(d.topico)} · ${nomeA}`, formRegistro({ area, topico: d.topico }), 'input[name=titulo]');
-  if (a === 'agora') return abrir(`Agora e Importante · ${nomeA}`, formAgora(area), 'textarea');
+  if (a === 'topico') return ir(linkDaEscrita({ area, destino: 't:' + d.topico }));
+  if (a === 'agora') return ir(linkDaEscrita({ modo: 'agora', area }));
   if (a === 'pasta') return abrir(`Pasta nova · ${nomeA}`, formPasta(area), 'input[name=nome]');
-  if (a === 'caso') return abrir('Caso ou projeto novo', formCaso(area), 'input[name=nome]');
+  if (a === 'caso') return ir(linkDaEscrita({ modo: 'caso', area: AREAS[area] ? area : '' }));
+  if (a === 'caso-agora' || a === 'caso-acontecimento') return ir(linkDaEscrita({ modo: a, path: d.path }));
   if (a.startsWith('caso-')) { const tipo = a.slice(5); return abrir(`${TITULO_CASO[tipo]} · ${short(plain(S.files[d.path]?.title || ''), 28)}`, formCasoAcao(tipo, d.path), tipo === 'status' ? null : 'textarea, input[type=text]'); }
   if (a === 'pasta-menu') return abrir(plain(S.files[d.path]?.title || 'Pasta'), menuPasta(area, d.path));
   if (a === 'pasta-renomear') return abrir('Renomear pasta', formRenomear(area, d.path), 'input[name=nome]');
@@ -3359,6 +3434,8 @@ function registroLi(f, area, r, fixado = false) {
   const ano = d && d.getFullYear() !== now().getFullYear() ? `<small>${d.getFullYear()}</small>` : '';
   const sub = resumoDoRegistro(r.temTitulo || !r.data || fixado ? r.texto : r.texto.split('\n').slice(1).join('\n'));
   const a = acao => `data-escrever="${acao}" data-area="${area}" data-path="${h(f.path)}" data-chave="${h(r.chave)}"`;
+  if (!fixado) return `<li${novo ? ' class="esc-novo"' : ''}><a class="reg reg-pagina" href="${h(linkDoRegistro(f.path, r.chave))}"><span class="reg-ic" aria-hidden="true">${PAGINA_ICON}</span>
+    <span class="reg-t"><b>${h(r.rotulo)}</b>${sub ? `<small>${h(sub)}</small>` : ''}</span><span class="reg-quando">${d ? `${d.getDate()} ${MON[d.getMonth()]}${ano}<small>${h(DOW[d.getDay()])}</small>` : ''}</span></a></li>`;
   return `<li${novo ? ' class="esc-novo"' : ''}><details class="reg${fixado ? ' fixado' : ''}" data-section="reg:${h(r.chave)}"${novo ? ' open' : ''}>
     <summary><span class="reg-data">${d ? `<b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small>${ano}` : fixado ? '📌' : '<i></i>'}</span>
       <span class="reg-t"><b>${h(fixado ? r.rotulo.replace(/^📌\s*/u, '') : r.rotulo)}</b>${sub ? `<small>${h(sub)}</small>` : ''}${d && !fixado ? `<em>${h(DOWL[d.getDay()])}</em>` : ''}</span></summary>
@@ -3383,15 +3460,207 @@ function paginaDaPasta(f, area) {
     <header><div class="rn-topo"><p class="rn-chips"><span>${top ? `${emojiTopico(f.meta.topico)} Tópico` : '📁 Pasta'}</span>${AREAS[area] ? `<span>${AREAS[area].emoji} ${h(AREAS[area].nome)}</span>` : ''}</p>
         <button type="button" class="ib pasta-mais" data-escrever="pasta-menu" data-area="${area}" data-path="${h(f.path)}" aria-label="Mais opções da pasta">${MAIS_ICON}</button></div>
       <h2 tabindex="-1">${h(plain(f.title))}</h2>
-      <p class="rn-meta"><span>${n} ${n === 1 ? 'registro' : 'registros'}${ultimo ? ` · último em ${dm(ultimo)}` : ''}</span><a href="${h(ghUrl)}" target="_blank" rel="noopener noreferrer">abrir no GitHub ↗</a></p>
+      <p class="rn-meta"><span>${n} ${n === 1 ? 'página' : 'páginas'}${ultimo ? ` · última em ${dm(ultimo)}` : ''}</span><a href="${h(ghUrl)}" target="_blank" rel="noopener noreferrer">abrir no GitHub ↗</a></p>
       ${resumo ? `<p class="pasta-resumo">${inline(resumo)}</p>` : ''}
-      <div class="pasta-acoes"><button type="button" class="btn" data-escrever="registro" data-area="${area}" data-path="${h(f.path)}">＋ Novo registro</button>
+      <div class="pasta-acoes"><button type="button" class="btn" data-escrever="registro" data-area="${area}" data-path="${h(f.path)}">＋ Página nova</button>
         ${n > 1 ? `<div class="esc-seg" role="group" aria-label="Organizar por"><button type="button" data-ordem="data" data-path="${h(f.path)}" aria-pressed="${ordem === 'data'}">Data</button><button type="button" data-ordem="titulo" data-path="${h(f.path)}" aria-pressed="${ordem === 'titulo'}">Título</button></div>` : ''}</div>
     </header>
     ${R.intro ? `<div class="md rn-intro">${md(R.intro, f.path, true)}</div>` : ''}
     ${listaDeRegistros(f, area, ordem)}
-    ${!n && !R.fixados.length ? `<div class="pasta-vazia"><p>Nenhum registro ainda.</p><button type="button" class="btn ghost" data-escrever="registro" data-area="${area}" data-path="${h(f.path)}">＋ Escrever o primeiro</button></div>` : ''}
+    ${!n && !R.fixados.length ? `<div class="pasta-vazia"><p>Nenhuma página ainda.</p><button type="button" class="btn ghost" data-escrever="registro" data-area="${area}" data-path="${h(f.path)}">＋ Escrever a primeira</button></div>` : ''}
   </article>`;
+}
+/* Um registro aberto: a página dele, com o dia e a pasta em cima do texto. */
+function paginaDoRegistro(f, area, chave) {
+  const r = registroDe(f, chave), volta = ehTopico(f) ? linkTopico(area, f.meta.topico) : linkDeRegistro(f.path);
+  if (!r) return `<div class="area-card topico-vazio"><p>Esta página mudou de nome ou de lugar.</p><a class="btn" href="${h(volta)}">Abrir ${h(plain(f.title))}</a></div>`;
+  const lista = E.ordenarRegistros(E.registrosDaNota(f.text).registros, ordemDa(f)), i = lista.findIndex(x => x.chave === chave);
+  const a = acao => `data-escrever="${acao}" data-area="${area}" data-path="${h(f.path)}" data-chave="${h(r.chave)}"`;
+  const titulo = r.data && !r.temTitulo ? diaLongo(r.data) : rotuloDoRegistro(r);
+  const viz = (x, rot) => x ? `<a href="${h(linkDoRegistro(f.path, x.chave))}"><small>${rot}</small>${h(short(plain(rotuloDoRegistro(x)), 60))}</a>` : '<span></span>';
+  return `<article class="reading-note pg-registro"><header><h2 tabindex="-1">${h(plain(titulo))}</h2>
+      <dl class="pg-props">${r.data ? `<div><dt>Dia</dt><dd>${h(r.temTitulo ? diaLongo(r.data) : dm(r.data) + '/' + r.data.slice(0, 4))}</dd></div>` : ''}<div><dt>${ehTopico(f) ? 'Tópico' : 'Pasta'}</dt><dd><a href="${h(volta)}">${h(plain(f.title))}</a></dd></div></dl>
+      <div class="pg-acoes"><button type="button" class="btn" ${a('editar')}>✏️ Editar</button><button type="button" class="btn ghost" ${a('mover')}>Mover</button><button type="button" class="btn ghost" ${a('arquivar')}><b>Arquivar</b></button></div></header>
+    ${r.texto ? `<div class="md">${md(r.texto, f.path, true)}</div>` : '<p class="area-empty">Página sem texto.</p>'}
+    ${lista.length > 1 && i >= 0 ? `<nav class="pg-vizinhas" aria-label="Outras páginas da pasta">${viz(lista[i - 1], '← Anterior')}${viz(lista[i + 1], 'Próxima →')}</nav>` : ''}</article>`;
+}
+
+/* ─────────────── escrever: a página inteira (17/12/2026) ───────────────
+   Título grande, onde guardar e o texto em blocos. O que ele digita fica como rascunho neste
+   aparelho a cada pausa; só vai pro repositório quando ele toca em Guardar (um commit por página). */
+const gravarRascunhos = () => LS.set(K + 'rascunhos', S.rascunhos);
+function tirarRascunho(hash) { if (!S.rascunhos[hash]) return; const { [hash]: _, ...resto } = S.rascunhos; S.rascunhos = resto; gravarRascunhos(); renderLado(); }
+const opcoesDeDestino = (area, atual) => {
+  const op = (v, n) => `<option value="${h(v)}"${v === atual ? ' selected' : ''}>${h(n)}</option>`;
+  const ps = pastasDaArea(area);
+  return `${op('dia', area === 'emocional' ? '💭 Diário emocional do mês' : '📅 Registro do dia')}
+    ${ps.length ? `<optgroup label="Pastas">${ps.map(p => op('p:' + p.path, '📁 ' + plain(p.title))).join('')}</optgroup>` : ''}
+    <optgroup label="Tópicos">${TOPICOS_ESCRITA.map(t => op('t:' + t, `${emojiTopico(t)} ${nomeTopico(t)}`)).join('')}</optgroup>
+    ${op('nova', '＋ Pasta nova…')}`;
+};
+const propriedade = (rotulo, campo, attrs = '') => `<div class="ed-prop"${attrs}><span class="ed-rot">${rotulo}</span><div class="ed-val">${campo}</div></div>`;
+function crescer(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function valoresIniciais(d) {
+  const f = S.files[d.path];
+  if (d.modo === 'editar') {
+    const r = registroDe(f, d.chave);
+    if (!r) return null;
+    return { area: d.area, titulo: r.data ? (r.temTitulo ? E.lerTitulo(r.titulo).titulo : '') : r.titulo, data: r.data || '', texto: r.texto, semData: !r.data };
+  }
+  if (d.modo === 'agora') { const t = f?.text || ''; return { area: d.area, agora: E.textoDaSecao(t, 'Agora'), importante: E.textoDaSecao(t, 'Importante') }; }
+  if (d.modo === 'caso-agora') return f ? { area: f.area, texto: plain(partesDoCaso(f.body).onde?.agora?.texto || '') } : null;
+  if (d.modo === 'caso-acontecimento') return f ? { area: f.area, texto: '', data: ymd(now()) } : null;
+  const area = d.area || (d.modo === 'caso' ? '' : LS.get(K + 'edArea', '') || AREA_ORDER[0]);
+  let destino = d.destino;
+  if (destino.startsWith('p:') && !ehNotaDePasta(S.files[destino.slice(2)], area)) destino = 'dia';
+  if (destino.startsWith('t:') && !TOPICOS_ESCRITA.includes(destino.slice(2))) destino = 'dia';
+  return { area, destino, data: d.data || ymd(now()), titulo: '', texto: '', tipo: '', novaPasta: '', resumo: '', agora: '' };
+}
+function renderEscrever() {
+  const el = $('#escrever');
+  const d = S.page === 'escrever' ? destinoDaEscrita(location.hash, AREA_ORDER) : null;
+  if (!d) { if (el.childElementCount) el.replaceChildren(); return; }
+  // Já aberta: nada aqui pode redesenhar a página enquanto ele escreve.
+  if (S.ed && S.ed.hash === location.hash && el.contains(S.ed.form)) return;
+  const pronto = S.head || Object.keys(S.files).length;
+  const volta = ['editar', 'agora'].includes(d.modo) ? (d.modo === 'editar' ? linkDoRegistro(d.path, d.chave) : '#area/' + d.area) : d.path ? linkDaNota(d.path, S.files[d.path]?.area, null, AREA_ORDER) : d.area ? (d.destino.startsWith('p:') ? linkDeRegistro(d.destino.slice(2)) : '#area/' + d.area) : '#areas';
+  const casca = corpo => { S.ed = null; el.innerHTML = `<div class="ed-barra"><a class="ed-sair" href="${h(volta)}"><span aria-hidden="true">←</span> Voltar</a></div><div class="ed-folha">${corpo}</div>`; };
+  if (!pronto) return casca('<p class="area-empty">Carregando suas notas…</p>');
+  const areaDe = S.files[d.path]?.area || d.area, guardado = S.rascunhos[location.hash];
+  if (areaVelada(areaDe) && (d.modo !== 'nova' || guardado)) return casca(`<div class="area-gate">${ICON.lock}<h2>Página reservada</h2><p>O modo discreto está ativo.</p><button class="btn" data-reveal-area="${h(areaDe)}">Mostrar</button></div>`);
+  const ini = valoresIniciais(d);
+  if (!ini && !guardado) return casca('<p class="area-card">Esta página não está mais aqui. Ela pode ter mudado de nome ou de lugar.</p>');
+  const v = { ...(ini || {}), ...(guardado || {}) };
+  const simples = d.modo.startsWith('caso-');
+  const nova = d.modo === 'nova', caso = d.modo === 'caso';
+  const nomeCaso = simples ? plain(S.files[d.path]?.title || 'Caso') : '';
+  const fixo = { agora: `Agora e Importante`, 'caso-agora': 'Onde está agora', 'caso-acontecimento': 'O que aconteceu' }[d.modo];
+  const dataCampo = ini?.semData ? '' : propriedade('Dia', `<input type="date" id="ed-data" name="data" value="${h(v.data || ymd(now()))}" required aria-label="Dia">`);
+  const props = nova ? propriedade('Área', `<select id="ed-area" name="area" data-ed-area aria-label="Área">${opcoesDeArea(v.area)}</select>`)
+      + propriedade('Guardar em', `<select id="ed-destino" name="destino" data-ed-destino aria-label="Guardar em">${opcoesDeDestino(v.area, v.destino)}</select>`)
+      + propriedade('Nome da pasta', `<input type="text" id="ed-novaPasta" name="novaPasta" value="${h(v.novaPasta)}" ${TXT} placeholder="Ex.: Reuniões com o Paulo" autocomplete="off" aria-label="Nome da pasta nova">`, ' data-ed-nova hidden')
+      + dataCampo
+      + propriedade('Como foi', `<div class="chips" role="radiogroup" aria-label="Como foi">${[['', 'Anotação'], ['✅', '✅ Fiz'], ['❌', '❌ Não fiz']].map(([x, n]) => `<button type="button" role="radio" data-pick="tipo" data-v="${x}" aria-checked="${x === (v.tipo || '')}">${n}</button>`).join('')}</div>`, ' data-ed-tipo')
+    : caso ? propriedade('Área', `<select id="ed-area" name="area" aria-label="Área">${opcoesDeArea(AREAS[v.area] ? v.area : 'pessoal', { pessoal: true })}</select>`)
+      + propriedade('Em uma frase', `<input type="text" id="ed-resumo" name="resumo" value="${h(v.resumo)}" ${TXT} placeholder="Ex.: A geladeira parou de gelar; está na garantia" autocomplete="off" aria-label="O caso em uma frase">`)
+    : d.modo === 'editar' ? dataCampo + propriedade('Pasta', `<span>${h(plain(S.files[d.path]?.title || ''))}</span>`)
+    : d.modo === 'agora' ? propriedade('Área', `<span>${AREAS[d.area].emoji} ${h(AREAS[d.area].nome)}</span>`)
+    : propriedade('Caso', `<span>${h(nomeCaso)}</span>`) + (d.modo === 'caso-acontecimento' ? dataCampo : '');
+  const mudouNaNota = guardado && guardado.base != null && ini && guardado.base !== (ini.texto ?? ini.agora ?? '');
+  const bloco = (nome, rotulo = '') => `${rotulo ? `<h3 class="ed-secao">${rotulo}</h3>` : ''}<div class="ed-area"><div data-ed-corpo="${nome}" aria-label="${rotulo || 'Texto'}"></div><textarea name="${nome}" hidden></textarea></div>`;
+  el.innerHTML = `<form class="ed" data-form="esc-pagina" data-modo="${d.modo}" data-area="${h(v.area)}" data-path="${h(d.path)}" data-chave="${h(d.chave)}" data-topico="" autocomplete="off" novalidate>
+    <div class="ed-barra"><a class="ed-sair" href="${h(volta)}"><span aria-hidden="true">←</span> Voltar</a><span class="ed-estado" role="status" aria-live="polite"></span><button class="btn" type="submit" title="Guardar (⌘S)">Guardar</button></div>
+    <div class="ed-folha">
+      ${guardado ? `<p class="ed-aviso" role="note"><span>${mudouNaNota ? 'A nota mudou depois deste rascunho. Guardar põe o rascunho no lugar dela.' : 'Continuando o rascunho que você deixou aqui.'}</span><button type="button" data-ed-descartar>Descartar rascunho</button></p>` : ''}
+      ${fixo ? `<h1 class="ed-titulo">${fixo}</h1>` : `<textarea class="ed-titulo" id="ed-titulo" name="${caso ? 'nome' : 'titulo'}" rows="1" ${TXT} placeholder="Sem título" aria-label="Título">${h(v.titulo)}</textarea>`}
+      <div class="ed-props">${props}</div>
+      ${d.modo === 'agora' ? bloco('agora', 'Agora') + bloco('importante', 'Importante') : simples ? `<textarea class="ed-simples" name="texto" rows="3" ${TXT} aria-label="${fixo}" placeholder="${d.modo === 'caso-agora' ? 'O que já foi feito, com quem está a bola e o próximo passo' : 'Ex.: Liguei e falei com a Ana; protocolo 123'}">${h(v.texto)}</textarea>` : bloco(caso ? 'agora' : 'texto')}
+      <p class="ed-dica"></p>
+    </div>
+    ${simples ? '' : `<div class="ed-ferramentas" role="toolbar" aria-label="Formatar">${TIPOS.map(([t, nome, ic]) => t === 'p' ? '' : `<button type="button" data-ed-tipo-bloco="${t}" title="${nome}" aria-label="${nome}">${ic}</button>`).join('')}<i aria-hidden="true"></i><button type="button" data-ed-cmd="bold" title="Negrito (⌘B)" aria-label="Negrito"><b>B</b></button><button type="button" data-ed-cmd="italic" title="Itálico (⌘I)" aria-label="Itálico"><em>I</em></button><button type="button" data-ed-cmd="desfazer" title="Desfazer (⌘Z)" aria-label="Desfazer">↺</button></div>`}
+  </form>`;
+  const form = $('form', el);
+  const ed = S.ed = { hash: location.hash, d: { ...d, area: v.area }, form, editores: {}, ativo: null, sujo: Boolean(guardado), salvo: false, base: ini ? ini.texto ?? ini.agora ?? '' : guardado?.base ?? '', sujos: new Set(guardado?.sujos || []) };
+  for (const c of $$('[data-ed-corpo]', el)) {
+    const nome = c.dataset.edCorpo;
+    form.elements[nome].value = v[nome] || '';
+    ed.editores[nome] = criarEditor(c, { texto: v[nome] || '', aoMudar: () => { ed.sujos.add(nome); mexeu(); } });
+    c.addEventListener('focusin', () => { ed.ativo = ed.editores[nome]; });
+  }
+  ed.ativo = Object.values(ed.editores)[0] || null;
+  for (const t of $$('.ed-titulo, .ed-simples', form)) if (t.tagName === 'TEXTAREA') { crescer(t); document.fonts?.ready.then(() => t.isConnected && crescer(t)); }
+  ajustarEscrita();
+  estadoDaEscrita(guardado ? 'Rascunho neste aparelho' : '');
+  // O cursor já espera no lugar certo: no título da página nova, no texto do que já existe.
+  const t = form.elements.titulo || form.elements.nome;
+  if (t && !t.value && d.modo !== 'editar') t.focus({ preventScroll: true });
+  else if (ed.ativo) ed.ativo.focar(); else form.elements.texto?.focus({ preventScroll: true });
+  if (!t || t.value) window.scrollTo(0, 0);
+}
+const estadoDaEscrita = t => { const e = S.ed && $('.ed-estado', S.ed.form); if (e) e.textContent = t; };
+/* Campos que dependem de onde a página vai ser guardada. */
+function ajustarEscrita() {
+  const ed = S.ed, f = ed?.form;
+  if (!f) return;
+  const modo = f.dataset.modo, area = f.elements.area?.value || f.dataset.area, destino = f.elements.destino?.value || '';
+  ed.d.area = AREAS[area] ? area : '';
+  f.style.setProperty('--area-accent', areaColor(area));
+  let dica = AVISO_REVISAO, corpo = 'Escreva, ou digite “/” pra escolher um bloco', titulo = 'Sem título';
+  if (modo === 'nova') {
+    const emo = area === 'emocional', dia = destino === 'dia', topico = destino.startsWith('t:') ? destino.slice(2) : '';
+    $('[data-ed-nova]', f).hidden = destino !== 'nova';
+    $('[data-ed-tipo]', f).hidden = !dia || emo;
+    if (dia) dica = emo ? `Vai pro seu diário emocional do mês. ${AVISO_REVISAO}` : `Vai pro dia a dia de ${nomeDaArea(area)} e pro seu diário. ${AVISO_REVISAO}`;
+    if (dia && emo) corpo = 'O que aconteceu, o que sentiu, o que pensou…';
+    if (topico) { titulo = EXEMPLO_TOPICO[topico] || titulo; dica = `${DICA_TOPICO[topico]}. ${AVISO_REVISAO}`; }
+  } else if (modo === 'caso') { titulo = 'Nome do caso ou projeto'; corpo = 'Onde está agora? Conte o que já aconteceu…'; dica = `O primeiro parágrafo vira o “Agora” em Projetos. ${AVISO_REVISAO}`; }
+  else if (modo === 'agora') dica = `Deixar uma parte vazia tira ela da área. ${AVISO_REVISAO}`;
+  else if (modo === 'caso-agora') dica = `Vira um parágrafo só. O “Agora” de antes vai pro histórico. ${AVISO_REVISAO}`;
+  else if (modo === 'caso-acontecimento') dica = `Vira uma linha na linha do tempo do caso. ${AVISO_REVISAO}`;
+  const t = f.elements.titulo || f.elements.nome;
+  if (t) t.placeholder = titulo;
+  $('.ed-dica', f).textContent = dica;
+  for (const [nome, e] of Object.entries(ed.editores)) e.definirDica(modo === 'agora' ? (nome === 'agora' ? 'O que está acontecendo nesta área agora' : 'O que não pode esquecer') : corpo);
+}
+let relogioRascunho = 0;
+function mexeu() {
+  if (!S.ed || S.ed.salvo) return;
+  S.ed.sujo = true;
+  clearTimeout(relogioRascunho);
+  relogioRascunho = setTimeout(guardarRascunho, 450);
+}
+/* O texto que vai ser guardado: o do editor se ele mexeu; senão, o original, sem tocar em nada. */
+function lerEscrita(ed) {
+  const f = ed.form, v = {};
+  for (const [nome, e] of Object.entries(ed.editores)) if (ed.sujos.has(nome)) f.elements[nome].value = e.ler();
+  for (const c of ['titulo', 'texto', 'resumo', 'agora', 'importante', 'novaPasta', 'data', 'area', 'destino']) if (f.elements[c]) v[c] = f.elements[c].value;
+  if (f.elements.nome) v.titulo = f.elements.nome.value;
+  if ($('[data-pick="tipo"]', f)) v.tipo = picked(f, 'tipo');
+  return v;
+}
+function guardarRascunho() {
+  clearTimeout(relogioRascunho);
+  const ed = S.ed;
+  if (!ed || !ed.sujo || ed.salvo) return;
+  const v = lerEscrita(ed), area = v.area || ed.form.dataset.area;
+  const r = { ...v, area, em: new Date().toISOString(), sens: SENS.has(area) || Boolean(S.files[ed.d.path]?.sens), base: ['editar', 'agora', 'caso-agora'].includes(ed.d.modo) ? ed.base : null, sujos: [...ed.sujos] };
+  S.rascunhos = comRascunho(S.rascunhos, ed.hash, r);
+  gravarRascunhos();
+  estadoDaEscrita(rascunhoVazio(r) ? '' : 'Rascunho neste aparelho');
+  renderLado();
+}
+function sairDaEscrita() {
+  guardarRascunho();
+  if (S.ed.sujo && !S.ed.salvo && S.rascunhos[S.ed.hash]) toast('Rascunho guardado neste aparelho. Ele está em Rascunhos, no menu.');
+  S.ed = null;
+}
+function travarEscrita(ed, sim) {
+  for (const e of Object.values(ed.editores)) e.el.contentEditable = String(!sim);
+  ed.form.classList.toggle('guardando', sim);
+  // Se não deu pra guardar, o cursor volta pro texto e ele segue escrevendo.
+  if (!sim) ed.ativo?.focar();
+}
+function guardarPagina(f) {
+  const ed = S.ed, modo = f.dataset.modo;
+  if (!ed) return;
+  guardarRascunho();
+  const v = lerEscrita(ed), falta = (msg, alvo) => { toast(msg, { err: true }); alvo?.focus(); };
+  const temTexto = Boolean(E.limpo(v.texto || ''));
+  if (modo === 'agora') return salvarAgora(f);
+  if (modo === 'caso') return E.umaLinha(v.titulo) ? salvarCaso(f) : falta('Dê um nome pro caso.', f.elements.nome);
+  if (modo === 'caso-agora' || modo === 'caso-acontecimento') return temTexto ? salvarCasoAcao(f, modo.slice(5)) : falta('Escreva alguma coisa antes de guardar.', f.elements.texto);
+  if (!temTexto && !E.umaLinha(v.titulo)) return falta('Escreva alguma coisa antes de guardar.', ed.ativo?.el);
+  if (modo === 'editar') return salvarRegistro(f);
+  f.dataset.area = v.area; f.dataset.path = ''; f.dataset.topico = '';
+  LS.set(K + 'edArea', v.area);
+  if (v.destino === 'dia') return v.area === 'emocional' && !temTexto ? falta('Escreva como você está antes de guardar.', ed.ativo?.el) : salvarDia(f);
+  if (v.destino === 'nova') return E.umaLinha(v.novaPasta) ? salvarRegistro(f) : falta('Dê um nome pra pasta nova.', f.elements.novaPasta);
+  if (v.destino.startsWith('t:')) {
+    // No tópico, o título é o item. Sem título, a primeira linha faz esse papel.
+    if (!E.umaLinha(v.titulo)) return falta('Dê um título: é ele que aparece no tópico.', f.elements.titulo);
+    f.dataset.topico = v.destino.slice(2);
+  } else f.dataset.path = v.destino.slice(2);
+  return salvarRegistro(f);
 }
 /* Cartão "Notas da área": cada nota é uma pasta (a principal abre a leitura). */
 function cartaoDasPastas(C) {
@@ -3401,23 +3670,30 @@ function cartaoDasPastas(C) {
     const principal = f === C.principal;
     const R = principal ? null : E.registrosDaNota(f.text);
     const n = R ? R.registros.length : 0, ultimo = R ? R.registros.map(r => r.data).filter(Boolean).sort().pop() : null;
-    const sub = principal ? 'Nota principal · Agora, Metas, Importante' : `${n} ${n === 1 ? 'registro' : 'registros'}${ultimo ? ` · último em ${dm(ultimo)}` : ''}`;
+    const sub = principal ? 'Nota principal · Agora, Metas, Importante' : `${n} ${n === 1 ? 'página' : 'páginas'}${ultimo ? ` · última em ${dm(ultimo)}` : ''}`;
     return `<li><a href="${h(principal ? linkDeNota(area) : linkDeRegistro(f.path))}"><span class="pasta-ic" aria-hidden="true">${principal ? '📌' : '📁'}</span><span class="pasta-nome"><b>${h(plain(f.title))}</b><small>${h(sub)}</small></span><span class="pasta-seta" aria-hidden="true">›</span></a></li>`;
   };
   return `<section class="area-card org-card"><div class="area-card-head"><h3>Notas da área</h3><button type="button" class="area-link esc-link" data-escrever="pasta" data-area="${area}">＋ Pasta nova</button></div>
     ${notas.length ? `<ul class="pastas">${notas.map(tile).join('')}</ul>` : '<p class="area-empty">Nenhuma nota ainda. Crie uma pasta pra juntar registros do mesmo assunto, como “Como me sinto”.</p>'}</section>`;
 }
-const botaoRegistrar = area => `<button type="button" class="btn esc-registrar" data-escrever="menu" data-area="${area}"><span aria-hidden="true">＋</span> Registrar</button>`;
+const botaoRegistrar = area => `<a class="btn esc-registrar" href="${linkDaEscrita({ area })}"><span aria-hidden="true">＋</span> Escrever</a><button type="button" class="ib pasta-mais" data-escrever="menu" data-area="${area}" aria-label="Outras coisas pra registrar">${MAIS_ICON}</button>`;
 
 function bind() {
   document.addEventListener('click', ev => {
-    const t = ev.target.closest('[data-projarea],[data-projetos-privacidade],[data-humor],[data-reveal-sentir],[data-tarefa-privacidade],[data-commit],[data-open],[data-task],[data-compra],[data-cxdel],[data-tab],[data-mdt],[data-reveal],[data-find],[data-reg],[data-mood],[data-emo],#copyAsk,[data-act],[data-st],[data-day],[data-wk],[data-pick],[data-ficha],[data-regficha],[data-fmes],[data-ftab],[data-fo],[data-fedit],[data-fnova],[data-faba],[data-fcart],[data-fvenc],[data-fdia],[data-fcat],[data-alitab],[data-pessoa],[data-dias],[data-pego],[data-trocagrupo],[data-trocar],[data-destrocar],[data-alvo-cancelar],[data-ref],[data-trocap],[data-close],[data-reveal-area],[data-ocultar-area],[data-area-captura],[data-anotar-nota],[data-box-remove],[data-sumario],[data-voltar],[data-caso-aba],[data-cardapio-dia],[data-escrever],[data-ordem]');
+    const t = ev.target.closest('[data-projarea],[data-projetos-privacidade],[data-humor],[data-reveal-sentir],[data-tarefa-privacidade],[data-commit],[data-open],[data-task],[data-compra],[data-cxdel],[data-tab],[data-mdt],[data-reveal],[data-find],[data-reg],[data-mood],[data-emo],#copyAsk,[data-act],[data-st],[data-day],[data-wk],[data-pick],[data-ficha],[data-regficha],[data-fmes],[data-ftab],[data-fo],[data-fedit],[data-fnova],[data-faba],[data-fcart],[data-fvenc],[data-fdia],[data-fcat],[data-alitab],[data-pessoa],[data-dias],[data-pego],[data-trocagrupo],[data-trocar],[data-destrocar],[data-alvo-cancelar],[data-ref],[data-trocap],[data-close],[data-reveal-area],[data-ocultar-area],[data-area-captura],[data-anotar-nota],[data-box-remove],[data-sumario],[data-voltar],[data-caso-aba],[data-cardapio-dia],[data-escrever],[data-ordem],[data-lado],[data-ed-tipo-bloco],[data-ed-cmd],[data-ed-descartar]');
     if (!t) return;
     const d = t.dataset;
     // Painel só de leitura (22/11/2026): nada que grave nas notas, na caixa ou nas listas responde ao toque.
     if (ESCRITA.some(k => d[k] !== undefined)) { ev.preventDefault(); return; }
     // Escrita na Memória (23/11/2026): registrar, editar, mover e arquivar.
     if (d.escrever) { ev.preventDefault(); acaoDeEscrita(t, d); return; }
+    if (d.lado) { const id = d.lado, ab = S.lado.abertos; S.lado.abertos = ab.includes(id) ? ab.filter(x => x !== id) : [...ab, id]; gravarLado(); renderLado(); return; }
+    if (d.edTipoBloco) { S.ed?.ativo?.trocarTipo(d.edTipoBloco); return; }
+    if (d.edCmd) { if (d.edCmd === 'desfazer') S.ed?.ativo?.desfazer(); else S.ed?.ativo?.enfatizar(d.edCmd); return; }
+    if (d.edDescartar !== undefined) {
+      if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Toque de novo pra apagar'; return; }
+      const hash = S.ed?.hash; S.ed = null; tirarRascunho(hash); renderEscrever(); return;
+    }
     if (d.ordem && d.path) { S.ordemPasta = { ...S.ordemPasta, [d.path]: d.ordem }; LS.set(K + 'ordem', S.ordemPasta); renderAreaPage(); $(`[data-ordem="${d.ordem}"]`)?.focus({ preventScroll: true }); return; }
     if (d.humor) {
       const fi = fichasAll()[0];
@@ -3443,7 +3719,7 @@ function bind() {
     const privacyArea = d.revealArea || d.ocultarArea;
     if (privacyArea && AREA_ORDER.includes(privacyArea)) {
       if (d.ocultarArea) S.reveal.delete('#area/' + privacyArea); else S.reveal.add('#area/' + privacyArea);
-      renderAreaPage();
+      renderAreaPage(); renderEscrever(); renderLado();
       return;
     }
     if (d.areaCaptura && AREA_ORDER.includes(d.areaCaptura)) {
@@ -3460,6 +3736,7 @@ function bind() {
       const grp = t.closest('[role="radiogroup"]');
       if (grp) { for (const b of $$(`[data-pick="${d.pick}"]`, grp)) b.setAttribute('aria-checked', String(b === t)); }
       else t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true'));
+      if (t.closest('form.ed')) mexeu();
       return;
     }
     if (d.ficha) { const fi = fichasAll().find(x => x.id === d.ficha); if (fi) openSheet(`${fi.emoji} ${fi.nome}`, formFicha(fi)); return; }
@@ -3515,11 +3792,17 @@ function bind() {
   document.addEventListener('contextmenu', ev => { if (!ev.target.closest('input,textarea,select,[contenteditable]')) ev.preventDefault(); });
   document.addEventListener('input', ev => {
     const t = ev.target;
+    if (S.ed?.form.contains(t) && !t.isContentEditable) { if (t.matches('textarea')) crescer(t); mexeu(); return; }
     if (t.matches('[data-range]')) { t.dataset.set = '1'; const o = t.parentElement.querySelector('output'); if (o) o.textContent = t.value; const hh = t.closest('.field')?.querySelector('[data-rh]'); if (hh) hh.textContent = 'Marcado.'; return; }
     if (t.matches('[data-trocaq]')) { S.trocaQ = t.value; renderAlimentacao(); return; }
   });
   document.addEventListener('change', ev => {
     const t = ev.target;
+    if (t.matches('[data-ed-area]')) {
+      const sel = t.form.elements.destino, fica = sel.value.startsWith('p:') ? 'dia' : sel.value;
+      sel.innerHTML = opcoesDeDestino(t.value, fica); ajustarEscrita(); mexeu(); return;
+    }
+    if (t.matches('[data-ed-destino]')) { ajustarEscrita(); if (t.value === 'nova') t.form.elements.novaPasta.focus(); mexeu(); return; }
     if (t.matches('[name=areaNota]') && t.closest('#regBody')) S.notaArea = t.value;
     if (t.matches('[data-esc-area]')) { const f = t.closest('form'), sel = f.querySelector('[data-esc-pasta]'); if (sel) sel.innerHTML = opcoesDePasta(t.value, f.dataset.path); mostrarPastaNova(f); }
     if (t.matches('[data-esc-pasta]')) { const f = t.closest('form'); mostrarPastaNova(f); if (t.value === '__nova') f.querySelector('[name=novaPasta]')?.focus(); }
@@ -3578,8 +3861,23 @@ function bind() {
   });
   $('#drClose').onclick = closeNote;
   $('#scrim').onclick = closeNote;
+  $('#abrirLado').onclick = () => { if (matchMedia('(max-width:1020px)').matches) ladoNoCelular(true); else { S.lado.fechado = false; gravarLado(); renderLado(); } };
+  $('#fecharLado').onclick = () => { if (matchMedia('(max-width:1020px)').matches) ladoNoCelular(false); else { S.lado.fechado = true; gravarLado(); renderLado(); } };
+  $('#ladoVeu').onclick = () => ladoNoCelular(false);
+  $('#lado').addEventListener('click', ev => { if (ev.target.closest('a[href]')?.getAttribute('href') === location.hash) ladoNoCelular(false); });
+  // Os botões de formatar não podem tirar o cursor do texto.
+  document.addEventListener('pointerdown', ev => { if (ev.target.closest('.ed-ferramentas')) ev.preventDefault(); });
+  document.addEventListener('mousedown', ev => { if (ev.target.closest('.ed-ferramentas')) ev.preventDefault(); });
+  addEventListener('pagehide', guardarRascunho);
+  // Com o teclado do celular aberto, a barra de formatar fica logo acima dele.
+  const vv = window.visualViewport;
+  const teclado = () => document.documentElement.style.setProperty('--teclado', `${Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop))}px`);
+  vv?.addEventListener('resize', teclado); vv?.addEventListener('scroll', teclado);
   document.addEventListener('keydown', ev => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if (S.ed && (ev.metaKey || ev.ctrlKey) && (ev.key.toLowerCase() === 's' || ev.key === 'Enter')) { ev.preventDefault(); S.ed.form.requestSubmit(); return; }
+    if (ev.key === 'Enter' && !ev.isComposing && ev.target.matches?.('textarea.ed-titulo')) { ev.preventDefault(); S.ed?.ativo?.focar(); return; }
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === '\\') { ev.preventDefault(); (S.lado.fechado ? $('#abrirLado') : $('#fecharLado')).click(); return; }
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); $('#find').hidden ? openFind() : closeFind(); return; }
     if (ev.key === '/' && !typing && $('#find').hidden && !$('#app').hidden && !sheetOpen()) { ev.preventDefault(); openFind(); return; }
     if (ev.key === 'Escape') {
@@ -3587,12 +3885,13 @@ function bind() {
       else if (sheetOpen()) closeSheet();
       else if (!$('#cfg').hidden) $('#cfg').hidden = true;
       else if (S.open) closeNote();
+      else if (document.body.classList.contains('lado-on')) ladoNoCelular(false);
       else if (S.sumario) sumario(false);
     }
   });
   addEventListener('hashchange', route);
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => cfg.theme === 'auto' && applyTheme());
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - S.lastTry > 4000) sync(); if (document.visibilityState === 'visible' && Date.now() - S.vivoTry > 4000) buscarVivo(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarRascunho(); if (document.visibilityState === 'visible' && Date.now() - S.lastTry > 4000) sync(); if (document.visibilityState === 'visible' && Date.now() - S.vivoTry > 4000) buscarVivo(); });
   addEventListener('online', () => sync());
 }
 function saveNota(v, area) {

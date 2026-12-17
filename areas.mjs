@@ -1,4 +1,4 @@
-import { norm, pad, pymd, ymd } from './datas.mjs?v=0de0aefb0424';
+import { norm, pad, pymd, ymd } from './datas.mjs?v=0d4f2be7b76a';
 
 /* Tópicos fixos de toda área, na ordem do sumário. `re` acha as seções (## …) das notas
    que alimentam o tópico; os tópicos sem `re` são montados pelo painel. */
@@ -56,6 +56,9 @@ export function linkDeRegistro(path) {
   return match[2] === match[1] ? `#area/${match[1]}` : `#area/${match[1]}/nota/${encodeURIComponent(match[2])}`;
 }
 
+/** Um registro de uma pasta é uma página: `#area/<area>/nota/<pasta>/<título da seção>`. */
+export const linkDoRegistro = (path, chave) => `${linkDeRegistro(path)}/${encodeURIComponent(chave)}`;
+
 /* Caminho no fim do link (`casos/tv-samsung` → `casos/tv-samsung.md`); null se o link estiver quebrado. */
 const caminhoDoLink = partes => {
   try {
@@ -97,6 +100,9 @@ export function destinoDaArea(hash, areas) {
     let path = null;
     try { path = `areas/${area}/${decodeURIComponent(extra)}.md`; } catch { path = null; }
     return { ...base, vista: 'nota', path };
+  }
+  if (sub === 'nota' && extra && resto.length === 1 && resto[0]) {
+    try { return { ...base, vista: 'nota', path: `areas/${area}/${decodeURIComponent(extra)}.md`, chave: decodeURIComponent(resto[0]) }; } catch { return base; }
   }
   return base;
 }
