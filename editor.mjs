@@ -7,8 +7,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const LISTA = new Set(['li', 'ol', 'todo']);
 
 /* ─────────────── markdown → blocos ───────────────
-   bloco = { t: p|h|h4|li|ol|todo|q|hr|raw, x: texto em markdown, n: recuo, c: marcado, k: número } */
-export function blocosDoTexto(md) {
+   bloco = { t: p|h2|h|h4|li|ol|todo|q|hr|tab|raw, x: texto em markdown, n: recuo, c: marcado, k: número } */
+export function blocosDoTexto(md, { documento = false } = {}) {
   const L = String(md ?? '').replace(/\r\n?/g, '\n').split('\n'), out = [];
   const recuo = s => Math.floor(s.replace(/\t/g, '  ').length / 2);
   const nivel = s => { const a = out[out.length - 1]; return a && (LISTA.has(a.t) || (a.t === 'p' && a.n)) ? Math.min(recuo(s), (a.n || 0) + 1) : 0; };
@@ -24,12 +24,12 @@ export function blocosDoTexto(md) {
     if (/^\s*\|/.test(l)) {
       const buf = [l];
       while (i + 1 < L.length && /^\s*\|/.test(L[i + 1])) buf.push(L[++i]);
-      out.push({ t: 'raw', x: buf.join('\n') });
+      out.push({ t: /^\s*\|?\s*:?-{3,}/.test(buf[1] || '') ? 'tab' : 'raw', x: buf.join('\n') });
       continue;
     }
     if (!l.trim()) continue;
-    // Dentro de um registro, "#" e "##" quebrariam a nota: todo título vira "###" (ou "####").
-    if ((m = /^(#{1,6})\s+(.*)$/.exec(l))) out.push({ t: m[1].length > 3 ? 'h4' : 'h', x: m[2].trim() });
+    // Num documento inteiro, "##" é uma seção. Dentro de um registro ele quebraria a nota: vira "###".
+    if ((m = /^(#{1,6})\s+(.*)$/.exec(l))) out.push({ t: m[1].length > 3 ? 'h4' : documento && m[1].length < 3 ? 'h2' : 'h', x: m[2].trim() });
     else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) out.push({ t: 'hr', x: '' });
     else if ((m = /^(\s*)[-*+]\s+\[([ xX])\]\s+(.*)$/.exec(l))) out.push({ t: 'todo', x: m[3].trimEnd(), n: nivel(m[1]), c: m[2] !== ' ' });
     else if ((m = /^(\s*)[-*+]\s+(.*)$/.exec(l))) out.push({ t: 'li', x: m[2].trimEnd(), n: nivel(m[1]) });
@@ -58,14 +58,15 @@ export function textoDosBlocos(blocos) {
     } else if (colado) conta.length = b.t === 'p' ? conta.length : Math.min(conta.length, n);
     else conta.length = 0;
     const pad = '  '.repeat(n);
-    if (b.t === 'h') l = `### ${x.trim()}`;
+    if (b.t === 'h2') l = `## ${x.trim()}`;
+    else if (b.t === 'h') l = `### ${x.trim()}`;
     else if (b.t === 'h4') l = `#### ${x.trim()}`;
     else if (b.t === 'li') l = `${pad}- ${x.trim()}`;
     else if (b.t === 'ol') l = `${pad}${conta[n]}. ${x.trim()}`;
     else if (b.t === 'todo') l = `${pad}- [${b.c ? 'x' : ' '}] ${x.trim()}`;
     else if (b.t === 'q') l = `> ${x.trim()}`;
     else if (b.t === 'hr') l = '---';
-    else if (b.t === 'raw') l = x.replace(/^\n+|\s+$/g, '');
+    else if (b.t === 'raw' || b.t === 'tab') l = x.replace(/^\n+|\s+$/g, '');
     else l = pad + x.trim();
     // Lista com marcador seguida de lista numerada (ou o contrário) são duas listas.
     const familia = b.t === 'ol' ? 'ol' : 'li', outra = colado && !n && raiz && raiz !== familia;
@@ -78,8 +79,24 @@ export function textoDosBlocos(blocos) {
   return out.join('\n');
 }
 
+/** Como o editor escreveria este texto se ninguém mexesse nele. */
+export const normalizar = (texto, opcoes) => textoDosBlocos(blocosDoTexto(texto, opcoes));
+
+/* ─────────────── tabelas ─────────────── */
+const celulas = l => l.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+export function lerTabela(md) {
+  const [cab, sep, ...resto] = String(md).split('\n');
+  const head = celulas(cab), n = head.length;
+  return { head, sep: sep.trim(), linhas: resto.map(l => { const c = celulas(l); while (c.length < n) c.push(''); return c; }) };
+}
+const linhaDaTabela = cs => `| ${cs.map(c => String(c).replace(/\s*\n\s*/g, ' ').trim().replace(/\|/g, '\\|')).join(' | ')} |`;
+export function textoDaTabela({ head, sep, linhas }) {
+  const cs = celulas(sep || ''), tracos = head.map((_, i) => cs[i] || '---');
+  return [linhaDaTabela(head), `|${tracos.join('|')}|`, ...linhas.map(linhaDaTabela)].join('\n');
+}
+
 /* ─────────────── dentro da linha: **negrito**, _itálico_, `código`, links e [[notas]] ─────────────── */
-const INLINE = /(`[^`\n]+`)|(\[\[[^\]\n]+\]\]|!?\[[^\]\n]*\]\([^)\s]+\))|\*\*(?=\S)([\s\S]*?\S)\*\*|~~(?=\S)([\s\S]*?\S)~~|\*(?=[^\s*])([^*\n]*[^\s*])\*|(?<![\p{L}\p{N}_])_(?=[^\s_])([^_\n]*[^\s_])_(?![\p{L}\p{N}_])/gu;
+const INLINE = /(`[^`\n]+`)|(\[\[[^\]\n]+\]\]|!?\[[^\]\n]*\]\([^)\s]+\)|https?:\/\/[^\s<>()[\]*|`]*[^\s<>()[\]*|`.,;:!?'"]|🆔 \S+)|\*\*(?=\S)([\s\S]*?\S)\*\*|~~(?=\S)([\s\S]*?\S)~~|\*(?=[^\s*])([^*\n]*[^\s*])\*|(?<![\p{L}\p{N}_])_(?=[^\s_])([^_\n]*[^\s_])_(?![\p{L}\p{N}_])/gu;
 export function htmlDaLinha(x) {
   const s = String(x ?? '');
   let out = '', fim = 0;
@@ -89,7 +106,9 @@ export function htmlDaLinha(x) {
     if (m[1]) out += `<code>${esc(m[1].slice(1, -1))}</code>`;
     else if (m[2]) {
       const nota = /^\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]$/.exec(m[2]);
-      const nome = nota ? nota[2] || nota[1] : /^!?\[([^\]]*)\]/.exec(m[2])[1] || 'link';
+      if (m[2].startsWith('🆔')) { out += `<span class="ed-ficha ed-id" contenteditable="false" data-md="${esc(m[2])}" title="Tarefa do TickTick">TickTick</span>`; continue; }
+      const url = /^https?:/.test(m[2]) && m[2].replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+      const nome = nota ? nota[2] || nota[1] : url ? (url.length > 46 ? url.slice(0, 45) + '…' : url) : /^!?\[([^\]]*)\]/.exec(m[2])[1] || 'link';
       out += `<span class="ed-ficha" contenteditable="false" data-md="${esc(m[2])}">${nota ? '' : '↗ '}${esc(nome)}</span>`;
     } else if (m[3]) out += `<b>${htmlDaLinha(m[3])}</b>`;
     else if (m[4]) out += `<s>${htmlDaLinha(m[4])}</s>`;
@@ -122,25 +141,30 @@ export function linhaDoNo(no) {
 /* ─────────────── na tela ─────────────── */
 export const TIPOS = [
   ['p', 'Texto', 'Aa', 'texto paragrafo normal'],
-  ['h', 'Título', 'T', 'titulo cabecalho'],
-  ['h4', 'Subtítulo', 't', 'subtitulo menor'],
+  ['t1', 'Título', 'T', 'titulo cabecalho'],
+  ['t2', 'Subtítulo', 't', 'subtitulo menor'],
   ['li', 'Lista', '•', 'lista topicos marcadores'],
   ['ol', 'Lista numerada', '1.', 'lista numerada numeros passos'],
   ['q', 'Citação', '❝', 'citacao fala destaque'],
+  ['tab', 'Tabela', '▦', 'tabela colunas linhas'],
   ['hr', 'Linha divisória', '—', 'linha divisoria separador'],
 ];
-const ATALHO = [[/^#{1,3}$/, 'h'], [/^#{4,6}$/, 'h4'], [/^[-*+•]$/, 'li'], [/^\d+[.)]$/, 'ol'], [/^>$/, 'q']];
+const ATALHO = [[/^#{1,2}$/, 't1'], [/^#{3,6}$/, 't2'], [/^[-*+•]$/, 'li'], [/^\d+[.)]$/, 'ol'], [/^>$/, 'q']];
 const semAcento = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 const htmlDoBloco = b => {
   const attrs = `data-t="${b.t}"${b.n ? ` data-n="${b.n}" style="--n:${b.n}"` : ''}${b.c ? ' data-c="1"' : ''}${b.k ? ` data-k0="${b.k}"` : ''}`;
   if (b.t === 'hr') return `<div class="bl" ${attrs} contenteditable="false"><hr></div>`;
+  if (b.t === 'tab') {
+    const T = lerTabela(b.x), cel = (tag, x) => `<${tag} contenteditable="true">${htmlDaLinha(x) || '<br>'}</${tag}>`;
+    return `<div class="bl" ${attrs} data-md0="${esc(b.x)}" data-sep="${esc(T.sep)}" contenteditable="false"><div class="tab-rola"><table><thead><tr>${T.head.map(c => cel('th', c)).join('')}</tr></thead><tbody>${T.linhas.map(l => `<tr>${l.map(c => cel('td', c)).join('')}</tr>`).join('')}</tbody></table></div><div class="tab-acoes"><button type="button" data-tab="linha">＋ Linha</button><button type="button" data-tab="coluna">＋ Coluna</button><button type="button" data-tab="apagar">Apagar tabela</button></div></div>`;
+  }
   if (b.t === 'raw') return `<div class="bl" ${attrs} spellcheck="false">${esc(b.x) || '<br>'}</div>`;
   return `<div class="bl" ${attrs}>${htmlDaLinha(b.x) || '<br>'}</div>`;
 };
 
 /** Liga o editor num elemento. `aoMudar` roda a cada alteração dele (nunca ao abrir). */
-export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = {}) {
+export function criarEditor(el, { texto = '', dica = '', documento = false, aoMudar = () => {}, aoAbrir = () => {}, podeMarcar = () => true } = {}) {
   const doc = el.ownerDocument, win = doc.defaultView;
   el.contentEditable = 'true';
   el.classList.add('ed-corpo');
@@ -164,11 +188,29 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
     if (t !== 'todo') delete b.dataset.c;
     if (t !== 'ol') { delete b.dataset.k; delete b.dataset.k0; }
   }
-  const vazio = b => !b.textContent.replace(/[\u200b\ufeff]/g, '').trim() && !b.querySelector('[data-md],hr');
+  const vazio = b => !b.textContent.replace(/[\u200b\ufeff]/g, '').trim() && !b.querySelector('[data-md],hr,table');
+  const real = t => t === 't1' ? (documento ? 'h2' : 'h') : t === 't2' ? (documento ? 'h' : 'h4') : t;
+  /* Dentro de uma tabela quem manda é a célula, não o bloco. */
+  const celula = () => { const s = sels(), no = s?.anchorNode; return (no?.nodeType === 1 ? no : no?.parentElement)?.closest('td,th') || null; };
+  const linhaVazia = tr => [...tr.cells].every(vazio);
+  const tabelaMudou = c => { c.closest('.bl').dataset.mudou = '1'; };
+  function novaLinha(tr) {
+    const corpo = tr.closest('table').tBodies[0], n = doc.createElement('tr');
+    n.innerHTML = [...tr.cells].map(() => '<td contenteditable="true"><br></td>').join('');
+    if (tr.parentNode === corpo) tr.after(n); else corpo.prepend(n);
+    return n;
+  }
+  function vizinha(c, passo) {
+    const cs = [...c.closest('table').querySelectorAll('th,td')], k = cs.indexOf(c) + passo;
+    if (k < 0) return null;
+    return cs[k] || novaLinha(c.parentNode).cells[0];
+  }
   function cursor(b, noFim = false) {
+    if (!b) return;
     const r = doc.createRange();
     r.selectNodeContents(b);
     r.collapse(!noFim);
+    if (tipo(b) === 'tab') { const cs = b.querySelectorAll('th,td'); return cursor(cs[noFim ? cs.length - 1 : 0], true); }
     if (noFim && b.lastChild?.nodeName === 'BR') { r.setStartBefore(b.lastChild); r.collapse(true); }
     const s = win.getSelection();
     s.removeAllRanges(); s.addRange(r);
@@ -192,6 +234,7 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
         // O navegador às vezes põe um bloco dentro do outro ao apagar ou colar.
         for (const filho of [...no.querySelectorAll('.bl')]) no.after(filho);
         if (!no.firstChild && tipo(no) !== 'hr') no.innerHTML = '<br>';
+        for (const c of no.querySelectorAll('td,th')) if (!c.firstChild) c.innerHTML = '<br>';
         for (const sp of [...no.querySelectorAll('span[style],font')]) if (!sp.dataset.md) sp.replaceWith(...sp.childNodes);
         continue;
       }
@@ -255,21 +298,24 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
 
   /* ── ações ── */
   function trocarTipo(t) {
+    t = real(t);
     const s = sels();
     if (!s) return el.focus();
+    if (celula()) return;
     guardarFoto(true);
     const r = s.getRangeAt(0), lista = blocos();
     const a = lista.indexOf(blocoDe(r.startContainer) || atual()), z = lista.indexOf(blocoDe(r.endContainer) || atual());
     const alvo = lista.slice(Math.max(0, a), Math.max(a, z) + 1);
-    if (t === 'hr') {
+    if (t === 'hr' || t === 'tab') {
       const b = alvo[alvo.length - 1], d = doc.createElement('div'), p = novo('p');
-      d.innerHTML = htmlDoBloco({ t: 'hr' });
-      if (vazio(b)) b.replaceWith(d.firstChild, p); else b.after(d.firstChild, p);
-      cursor(p);
+      d.innerHTML = htmlDoBloco(t === 'hr' ? { t } : { t, x: '|  |  |\n|---|---|\n|  |  |' });
+      const n = d.firstChild;
+      if (vazio(b)) b.replaceWith(n, p); else b.after(n, p);
+      cursor(t === 'tab' ? n : p);
       return mudou();
     }
     const igual = alvo.every(b => tipo(b) === t);
-    for (const b of alvo) if (!['hr', 'raw'].includes(tipo(b))) definir(b, igual ? 'p' : t, LISTA.has(t) && !igual ? nivelDe(b) : 0);
+    for (const b of alvo) if (!['hr', 'raw', 'tab'].includes(tipo(b))) definir(b, igual ? 'p' : t, LISTA.has(t) && !igual ? nivelDe(b) : 0);
     mudou();
   }
   function recuar(quanto) {
@@ -288,7 +334,7 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
     mudou();
     return true;
   }
-  function enfatizar(cmd) { el.focus(); guardarFoto(true); doc.execCommand(cmd); mudou(); }
+  function enfatizar(cmd) { el.focus(); guardarFoto(true); doc.execCommand(cmd); const c = celula(); if (c) tabelaMudou(c); mudou(); }
   function apagarSelecao() { const s = sels(); if (s && !s.isCollapsed) { s.deleteFromDocument(); arrumar(); } }
 
   function quebrar() {
@@ -307,13 +353,13 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
       r.insertNode(no); r.setStart(no, 1); r.collapse(true); s.removeAllRanges(); s.addRange(r);
       return mudou();
     }
-    if (t === 'hr') { const p = novo('p'); b.after(p); cursor(p); return mudou(); }
+    if (t === 'hr' || t === 'tab') { const p = novo('p'); b.after(p); cursor(p); return mudou(); }
     if (vazio(b) && t !== 'p') { definir(b, n ? t : 'p', Math.max(0, n - 1)); cursor(b); return mudou(); }
     const r = doc.createRange();
     r.selectNodeContents(b);
     r.setStart(s.anchorNode, s.anchorOffset);
     const resto = r.extractContents();
-    const d = novo(['h', 'h4'].includes(t) ? 'p' : t, n);
+    const d = novo(['h2', 'h', 'h4'].includes(t) ? 'p' : t, n);
     d.innerHTML = '';
     d.append(resto);
     for (const x of [...d.querySelectorAll('b,i,s,code,strong,em')]) if (!x.textContent) x.remove();
@@ -337,7 +383,7 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
     if (tipo(ant) === 'hr') { ant.remove(); return mudou(); }
     if (vazio(b)) { b.remove(); cursor(ant, true); return mudou(); }
     if (vazio(ant)) { ant.remove(); cursor(b); return mudou(); }
-    if (tipo(ant) === 'raw' || t === 'raw') return cursor(ant, true);
+    if (['raw', 'tab'].includes(tipo(ant)) || t === 'raw') return cursor(ant, true);
     const marca = doc.createTextNode('\u200b');
     if (ant.lastChild?.nodeName === 'BR') ant.lastChild.remove();
     ant.append(marca, ...b.childNodes);
@@ -347,7 +393,7 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
   }
   function atalhoDeBloco() {
     const b = atual(), s = sels();
-    if (!b || !s?.isCollapsed) return false;
+    if (!b || !s?.isCollapsed || celula()) return false;
     const a = antes(b);
     if (tipo(b) === 'p' && /^-{3}$/.test(b.textContent.trim())) { b.innerHTML = '<br>'; cursor(b); trocarTipo('hr'); return true; }
     const m = /^(\S+)[ \u00a0]$/.exec(a);
@@ -358,7 +404,7 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
     const r = doc.createRange();
     r.selectNodeContents(b); r.setEnd(s.anchorNode, s.anchorOffset); r.deleteContents();
     if (vazio(b)) b.innerHTML = '<br>';
-    definir(b, alvo[1], LISTA.has(alvo[1]) ? nivelDe(b) : 0);
+    definir(b, real(alvo[1]), LISTA.has(alvo[1]) ? nivelDe(b) : 0);
     if (alvo[1] === 'ol') b.dataset.k0 = parseInt(m[1], 10);
     cursor(b);
     return true;
@@ -404,7 +450,24 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
 
   /* ── eventos ── */
   el.addEventListener('beforeinput', ev => {
-    const k = ev.inputType;
+    const k = ev.inputType, c = celula();
+    if (c && k !== 'historyUndo' && k !== 'historyRedo') {
+      if (k === 'insertParagraph' || k === 'insertLineBreak') {
+        ev.preventDefault(); guardarFoto(true);
+        const i = c.cellIndex, tr = c.parentNode, corpo = c.closest('table').tBodies[0];
+        const prox = tr.parentNode === corpo ? tr.nextElementSibling : corpo.rows[0];
+        if (!prox) { tabelaMudou(c); cursor(novaLinha(tr).cells[i]); return mudou(); }
+        return cursor(prox.cells[i], true);
+      }
+      if (k === 'deleteContentBackward' && c.tagName === 'TD' && linhaVazia(c.parentNode)) {
+        ev.preventDefault(); guardarFoto(true);
+        const tr = c.parentNode, ant = tr.previousElementSibling || c.closest('table').tHead.rows[0];
+        tabelaMudou(c); tr.remove(); cursor(ant.cells[ant.cells.length - 1], true);
+        return mudou();
+      }
+      if (k === 'insertFromDrop') { ev.preventDefault(); return; }
+      return guardarFoto(/ /.test(ev.data || ''));
+    }
     if (k === 'insertParagraph' || k === 'insertLineBreak') { if (ev.cancelable) { ev.preventDefault(); if (menu) escolher(opcoes[sel][0]); else quebrar(); } return; }
     if (k === 'historyUndo') { ev.preventDefault(); return voltar(desfazer, refazer); }
     if (k === 'historyRedo') { ev.preventDefault(); return voltar(refazer, desfazer); }
@@ -414,6 +477,8 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
     guardarFoto(Boolean(s && !s.isCollapsed) || / /.test(ev.data || ''));
   });
   el.addEventListener('input', ev => {
+    const c = celula();
+    if (c) { tabelaMudou(c); return mudou(); }
     if (!ev.isComposing || /[ \u00a0]$/.test(ev.data || '')) atalhoDeBloco();
     mudou();
     verMenu();
@@ -428,13 +493,25 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
     const cmd = ev.metaKey || ev.ctrlKey;
     if (cmd && !ev.altKey && ev.key.toLowerCase() === 'z') { ev.preventDefault(); return ev.shiftKey ? voltar(refazer, desfazer) : voltar(desfazer, refazer); }
     if (cmd && ev.key.toLowerCase() === 'y') { ev.preventDefault(); return voltar(refazer, desfazer); }
+    if (ev.key === 'Tab' && celula()) { ev.preventDefault(); const c = celula(), n = c.closest('table').rows.length, v = vizinha(c, ev.shiftKey ? -1 : 1); if (v) { if (v.closest('table').rows.length > n) { tabelaMudou(v); mudou(); } cursor(v, true); } return; }
     if (ev.key === 'Tab' && recuar(ev.shiftKey ? -1 : 1)) ev.preventDefault();
   });
   el.addEventListener('blur', () => setTimeout(fecharMenu, 150));
   el.addEventListener('click', ev => {
+    const ficha = ev.target.closest?.('.ed-ficha');
+    if (ficha) { ev.preventDefault(); return aoAbrir(ficha.dataset.md); }
+    const tb = ev.target.closest?.('[data-tab]');
+    if (tb) {
+      const bl = tb.closest('.bl'), tabela = bl.querySelector('table');
+      guardarFoto(true); bl.dataset.mudou = '1';
+      if (tb.dataset.tab === 'linha') cursor(novaLinha(tabela.rows[tabela.rows.length - 1]).cells[0]);
+      else if (tb.dataset.tab === 'coluna') { for (const tr of tabela.rows) { const c = doc.createElement(tr.parentNode.tagName === 'THEAD' ? 'th' : 'td'); c.contentEditable = 'true'; c.innerHTML = '<br>'; tr.append(c); } cursor(tabela.rows[0].lastElementChild); }
+      else { const p = novo('p'); bl.replaceWith(p); cursor(p); }
+      return mudou();
+    }
     // A caixinha de um item de marcar (só existe em texto que já tinha) fica na margem do bloco.
     const b = ev.target.closest?.('.bl[data-t="todo"]');
-    if (b && ev.clientX < b.getBoundingClientRect().left + 26 + nivelDe(b) * 24) { guardarFoto(true); if (b.dataset.c) delete b.dataset.c; else b.dataset.c = '1'; return mudou(); }
+    if (b && ev.clientX < b.getBoundingClientRect().left + 26 + nivelDe(b) * 24) { if (!podeMarcar(linhaDoNo(b))) return; guardarFoto(true); if (b.dataset.c) delete b.dataset.c; else b.dataset.c = '1'; return mudou(); }
     if (ev.target === el) { const u = el.lastElementChild; if (u && ev.clientY > u.getBoundingClientRect().bottom) irProFim(); }
   });
   el.addEventListener('paste', ev => {
@@ -442,11 +519,18 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
     ev.preventDefault();
     if (!txt) return;
     guardarFoto(true);
+    const cel = celula();
+    if (cel) {
+      const s = sels(), r = s.getRangeAt(0), no = doc.createTextNode(txt.replace(/\s*\r?\n\s*/g, ' ').trim());
+      r.deleteContents(); if (vazio(cel)) { cel.innerHTML = ''; cel.append(no); } else r.insertNode(no);
+      r.setStart(no, no.length); r.collapse(true); s.removeAllRanges(); s.addRange(r);
+      tabelaMudou(cel); return mudou();
+    }
     apagarSelecao();
     let b = atual();
     if (!b) { irProFim(); b = atual(); }
     if (!b) return;
-    const bs = tipo(b) === 'raw' ? [] : blocosDoTexto(txt);
+    const bs = tipo(b) === 'raw' ? [] : blocosDoTexto(txt, { documento });
     if (tipo(b) === 'raw' || (bs.length === 1 && bs[0].t === 'p')) {
       const s = sels(), r = s.getRangeAt(0), no = doc.createTextNode(tipo(b) === 'raw' ? txt.replace(/\r\n?/g, '\n') : bs[0].x);
       if (b.lastChild?.nodeName === 'BR' && vazio(b)) { b.innerHTML = ''; b.append(no); } else r.insertNode(no);
@@ -471,25 +555,45 @@ export function criarEditor(el, { texto = '', dica = '', aoMudar = () => {} } = 
   function irProFim() {
     el.focus({ preventScroll: true });
     let u = el.lastElementChild;
-    if (!u || ['hr', 'raw'].includes(tipo(u))) { u = novo('p'); el.append(u); arrumar(); }
+    if (!u || ['hr', 'raw', 'tab'].includes(tipo(u))) { u = novo('p'); el.append(u); arrumar(); }
     cursor(u, true);
   }
   function ler() {
     const bs = [];
     for (const b of blocos()) {
       const t = tipo(b);
-      if (t === 'raw') { bs.push({ t, x: b.innerText ? b.innerText.replace(/\u00a0/g, ' ') : b.textContent }); continue; }
+      if (t === 'raw') { bs.push({ t, x: linhaDoNo(b) }); continue; }
+      if (t === 'tab') {
+        const tabela = b.querySelector('table');
+        if (!b.dataset.mudou) bs.push({ t, x: b.dataset.md0 });
+        else if (tabela && ![...tabela.rows].every(linhaVazia)) {
+          const [head, ...linhas] = [...tabela.rows].map(tr => [...tr.cells].map(linhaDoNo));
+          bs.push({ t, x: textoDaTabela({ head, sep: b.dataset.sep, linhas }) });
+        }
+        continue;
+      }
       // Uma quebra que o navegador pôs dentro do bloco vira outro bloco do mesmo tipo.
       linhaDoNo(b).split('\n').forEach(x => bs.push({ t, x, n: nivelDe(b), c: Boolean(b.dataset.c), k: +b.dataset.k0 || 0 }));
     }
     return textoDosBlocos(bs);
   }
   function escrever(md) {
-    el.innerHTML = blocosDoTexto(md).map(htmlDoBloco).join('');
+    el.innerHTML = blocosDoTexto(md, { documento }).map(htmlDoBloco).join('');
     desfazer.length = refazer.length = 0; grupo = 0;
     arrumar();
   }
+  /* Troca o texto sem tirar o cursor do lugar (o bloco em que ele está é achado pelo conteúdo). */
+  function atualizar(md) {
+    const b = el.contains(doc.activeElement) || doc.activeElement === el ? atual() : null;
+    const onde = b && { txt: b.textContent, i: blocos().indexOf(b), pos: antes(b).length };
+    escrever(md);
+    if (!onde) return;
+    const iguais = blocos().map((x, i) => [x, i]).filter(([x]) => x.textContent === onde.txt).sort((x, y) => Math.abs(x[1] - onde.i) - Math.abs(y[1] - onde.i));
+    const alvo = iguais[0]?.[0] || blocos()[Math.min(onde.i, el.children.length - 1)];
+    porCursor(alvo, Math.min(onde.pos, alvo.textContent.length));
+  }
   escrever(texto);
-  return { el, ler, escrever, focar: irProFim, trocarTipo, enfatizar, recuar, desfazer: () => voltar(desfazer, refazer), refazer: () => voltar(refazer, desfazer),
+  function irProComeco() { el.focus({ preventScroll: true }); cursor(el.firstElementChild); }
+  return { el, ler, escrever, atualizar, focar: irProFim, focarInicio: irProComeco, trocarTipo, enfatizar, recuar, desfazer: () => voltar(desfazer, refazer), refazer: () => voltar(refazer, desfazer),
     definirDica(t) { dica = t; arrumar(); }, tipoAtual: () => (atual() ? tipo(atual()) : null) };
 }

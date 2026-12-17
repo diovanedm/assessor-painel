@@ -10,16 +10,14 @@ test('cada página de escrever tem um endereço que volta no mesmo lugar', () =>
   for (const d of [
     { modo: 'nova', area: 'trabalho', destino: 'dia' }, { modo: 'nova', area: 'trabalho', destino: 'dia', data: '2026-12-12' },
     { modo: 'nova', area: 'trabalho', destino: 'p:areas/trabalho/daily.md' }, { modo: 'nova', area: 'trabalho', destino: 't:ideias' },
-    { modo: 'editar', area: 'trabalho', path: 'areas/trabalho/daily.md', chave: '2026-12-12 sáb · Prós/contras §2 100%' },
-    { modo: 'agora', area: 'emocional', path: 'areas/emocional/emocional.md' }, { modo: 'caso', area: 'trabalho' }, { modo: 'caso', area: '' },
-    { modo: 'caso-agora', path: 'casos/tv-samsung.md' }, { modo: 'caso-acontecimento', path: 'casos/tv-samsung.md' },
+    { modo: 'caso', area: 'trabalho' }, { modo: 'caso', area: '' },
   ]) {
     const v = destinoDaEscrita(linkDaEscrita(d), areas);
     for (const k in d) assert.equal(v[k], d[k], `${k} em ${linkDaEscrita(d)}`);
   }
   assert.equal(destinoDaEscrita('#area/trabalho', areas), null);
   assert.equal(destinoDaEscrita('#escrever/trabalho/pasta/..%2Fx', areas).destino, 'dia');
-  assert.equal(destinoDaEscrita('#escrever/caso-agora/eu/perfil', areas).modo, 'nova');
+  assert.equal(destinoDaEscrita('#escrever/trabalho/editar/daily/x', areas).modo, 'nova');
 });
 
 test('um registro abre como página própria dentro da pasta', () => {

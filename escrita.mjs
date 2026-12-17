@@ -1,4 +1,4 @@
-import { norm, pymd } from './datas.mjs?v=0d4f2be7b76a';
+import { norm, pymd } from './datas.mjs?v=12f8bf41541a';
 
 /* ─────────────── Escrita na Memória (23/11/2026) ───────────────
    O painel volta a gravar nas notas, direto no lugar certo. Tudo aqui é texto → texto,
@@ -456,4 +456,121 @@ export const itemDaCaixa = (dia, hora, cabeca) => `- ${dia} ${hora} — ${umaLin
 export function naCaixa(base, item) {
   const t = String(base ?? '').replace(/\s+$/, '');
   return t + (/^#/.test(t.split('\n').pop()) ? '\n\n' : '\n') + item + '\n';
+}
+
+/* ─────────────── editar direto na página (17/12/2026) ───────────────
+   O documento aberto é a nota. Ao salvar, só muda a seção em que ele mexeu: o resto volta igual,
+   letra por letra. Se a nota mudou em outro lugar (assessor, Obsidian, outro aparelho), as seções
+   se juntam; se os dois mexeram na mesma, para e pergunta (erro "mudou"). */
+const erroMudou = () => Object.assign(new Error('mudou'), { code: 'mudou' });
+
+/** A nota em duas partes: cab (frontmatter e "# Título") e corpo (o que ele edita). */
+export function corpoDaNota(text) {
+  const L = String(text ?? '').split('\n');
+  let i = inicioDoCorpo(L);
+  while (i < L.length && !L[i].trim()) i++;
+  if (/^#\s/.test(L[i] || '')) i++; else i = inicioDoCorpo(L);
+  return { cab: L.slice(0, i).join('\n'), corpo: semBrancos(L.slice(i)).join('\n') };
+}
+/* O corpo em seções: a introdução (sem título) e cada "## …" até a próxima. */
+function partesDoCorpo(corpo) {
+  const L = String(corpo ?? '').split('\n'), S = cabecalhos(L).filter(x => x.nivel <= 2), vistos = new Map(), out = [];
+  const por = (titulo, linhasDela) => {
+    const t = semBrancos(linhasDela).join('\n');
+    if (!t) return;
+    const n = (vistos.get(titulo) || 0) + 1;
+    vistos.set(titulo, n);
+    // Quantas linhas em branco a nota tinha depois da seção (pra voltar igual).
+    let brancas = 0;
+    while (brancas < linhasDela.length && !linhasDela[linhasDela.length - 1 - brancas].trim()) brancas++;
+    out.push({ chave: `${titulo}§${n}`, texto: t, brancas });
+  };
+  por('', L.slice(0, S[0]?.i ?? L.length));
+  S.forEach((s, k) => por(s.titulo, L.slice(s.i, S[k + 1]?.i ?? L.length)));
+  if (out.length) out[out.length - 1].ultima = true;
+  return out;
+}
+const juntarPartes = ps => ps.map((p, i) => p.texto + (i < ps.length - 1 ? '\n'.repeat((p.ultima ? 1 : p.brancas ?? 1) + 1) : '')).join('');
+/** O que o editor devolveu → o texto que vai pra nota. `normal` é como o editor escreveria o `original`
+    sem ninguém mexer: seção igual a ele volta como estava no original. */
+export function mesclarSecoes(original, normal, novo) {
+  if (novo === normal) return original;
+  const O = partesDoCorpo(original), N = partesDoCorpo(normal), V = partesDoCorpo(novo);
+  if (O.length !== N.length) return novo;
+  const usadas = new Set();
+  return juntarPartes(V.map(v => {
+    const i = N.findIndex((n, k) => !usadas.has(k) && n.texto === v.texto);
+    if (i < 0) return v;
+    usadas.add(i);
+    return O[i];
+  }));
+}
+/** Junta o que ele escreveu (original → novo) com o que está na nota agora (atual).
+    Os dois mexeram na mesma seção: para (erro "mudou") ou, com `meu`, fica a dele. */
+export function juntarMudancas(atual, original, novo, meu = false) {
+  if (atual === original || atual === novo) return novo;
+  const A = partesDoCorpo(atual), O = new Map(partesDoCorpo(original).map(p => [p.chave, p.texto])), V = partesDoCorpo(novo), nv = new Map(V.map(p => [p.chave, p.texto]));
+  const out = A.map(p => ({ ...p }));
+  for (const chave of new Set([...O.keys(), ...nv.keys()])) {
+    const antes = O.get(chave), depois = nv.get(chave);
+    if (antes === depois) continue;
+    const i = out.findIndex(p => p.chave === chave), agora = i < 0 ? undefined : out[i].texto;
+    if (agora === depois) continue;
+    if (agora !== antes && !meu) throw erroMudou();
+    if (depois === undefined && i < 0) continue;
+    if (depois === undefined) { out.splice(i, 1); continue; }
+    if (i >= 0) { out[i].texto = depois; continue; }
+    // Seção nova: logo depois da que vem antes dela no texto dele.
+    const k = V.findIndex(p => p.chave === chave);
+    let pos = chave.startsWith('§') ? 0 : out.length;
+    for (let j = k - 1; j >= 0; j--) { const q = out.findIndex(p => p.chave === V[j].chave); if (q >= 0) { pos = q + 1; break; } }
+    out.splice(pos, 0, { chave, texto: depois });
+  }
+  return juntarPartes(out);
+}
+/** Grava o documento inteiro (título e corpo), sem tocar no frontmatter. */
+export function trocarDocumento(base, { original, novo, titulo }) {
+  const { cab, corpo } = corpoDaNota(base);
+  const junto = juntarMudancas(corpo, original, novo);
+  const t = cab.replace(/\s+$/, '') + (junto ? `\n\n${junto}` : '') + '\n';
+  return titulo ? renomear(t, titulo) : t;
+}
+/** Troca o registro aberto, se ele ainda é o que estava na tela. */
+export function trocarRegistroAberto(base, chave, original, novo) {
+  const r = registrosDaNota(base), a = [...r.fixados, ...r.registros].find(x => x.chave === chave);
+  if (!a) throw erroMudou();
+  if (a.texto !== original) throw erroMudou();
+  return trocarRegistro(base, chave, novo);
+}
+/** O texto da seção do dia ("## aaaa-mm-dd ddd", sem título). */
+export function textoDoDia(base, data) {
+  const L = String(base ?? '').split('\n'), s = secaoDoDia(L, data);
+  return s ? corpoDa(L, s).join('\n') : '';
+}
+function porDia(base, data, texto) {
+  const L = linhas(base), s = secaoDoDia(L, data), c = limpo(texto) ? limpo(texto).split('\n') : [];
+  if (s) return c.length ? reescrever(L, s, c) : juntar([...L.slice(0, s.i), ...L.slice(s.fim)]);
+  return c.length ? inserirBloco(L, posDaData(L, data), [`## ${data} ${diaDaSemana(data)}`, '', ...c]) : juntar(L);
+}
+export function trocarDia(base, data, original, novo) {
+  if (textoDoDia(base, data) !== original) throw erroMudou();
+  return porDia(base, data, novo);
+}
+/** O diário geral tem uma cópia das linhas da área: troca só elas. Se não estão todas lá, não mexe. */
+export function trocarNoDiario(base, data, original, novo) {
+  const tem = limpo(novo).split('\n').filter(l => l.trim()), L = textoDoDia(base, data).split('\n');
+  let pos = -1;
+  for (const l of limpo(original).split('\n').filter(x => x.trim())) {
+    const i = L.indexOf(l);
+    if (i < 0) return base;
+    if (pos < 0) pos = i;
+    L.splice(i, 1);
+  }
+  L.splice(pos < 0 ? L.length : pos, 0, ...tem);
+  return porDia(base, data, L.join('\n'));
+}
+/** Um aviso por página: salvar várias vezes a mesma página não enche a caixa do assessor. */
+export function naCaixaUmaVez(base, item, titulo, path) {
+  const ja = String(base ?? '').split('\n').some(l => /^- \S+ \S+ — ✍️ /u.test(l) && l.includes(`"${titulo}"`) && l.endsWith(`→ ${path}`));
+  return ja ? String(base) : naCaixa(base, item);
 }

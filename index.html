@@ -16,21 +16,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Baskervville:ital@0;1&display=swap" rel="stylesheet">
-<script src="./tema.js?v=0d4f2be7b76a"></script>
-<link rel="stylesheet" href="./painel.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./layout.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./areas.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./bem-estar.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./financas-ui.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./hoje.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./tarefas.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./alimentacao-ui.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./captura.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./espelho.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./projetos.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./organizar.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./escrita.css?v=0d4f2be7b76a">
-<link rel="stylesheet" href="./paginas.css?v=0d4f2be7b76a">
+<script src="./tema.js?v=12f8bf41541a"></script>
+<link rel="stylesheet" href="./painel.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./layout.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./areas.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./financas-ui.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./hoje.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./tarefas.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./alimentacao-ui.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./captura.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./espelho.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./projetos.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./organizar.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./escrita.css?v=12f8bf41541a">
+<link rel="stylesheet" href="./paginas.css?v=12f8bf41541a">
 </head>
 <body class="discreet">
 
@@ -46,6 +45,7 @@
   <header class="top">
     <button class="ib" id="abrirLado" aria-label="Abrir o menu de páginas" aria-controls="lado" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
     <nav class="trilha" id="trilha" aria-label="Onde você está"></nav>
+    <span class="doc-estado" id="docEstado" role="status" aria-live="polite"></span>
     <button class="find" id="openFind" aria-label="Buscar nas notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar nas notas</span><kbd>⌘K</kbd></button>
     <div class="live idle" id="live" role="status" aria-live="polite"><span class="dot"></span><span id="liveTxt">conectando</span></div>
     <button class="ib" id="eye" aria-pressed="false" aria-label="Mostrar assuntos reservados" title="Mostrar ou esconder emocional, saúde e valores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="eyeSlash" d="M4 4l16 16"/></svg></button>
@@ -118,6 +118,8 @@
     <div id="escrever"></div>
   </main>
 
+  <div class="ed-ferramentas" id="ferramentas" role="toolbar" aria-label="Formatar" hidden><button type="button" data-ed-tipo-bloco="t1" title="Título" aria-label="Título">T</button><button type="button" data-ed-tipo-bloco="t2" title="Subtítulo" aria-label="Subtítulo">t</button><button type="button" data-ed-tipo-bloco="li" title="Lista" aria-label="Lista">•</button><button type="button" data-ed-tipo-bloco="ol" title="Lista numerada" aria-label="Lista numerada">1.</button><button type="button" data-ed-tipo-bloco="q" title="Citação" aria-label="Citação">❝</button><button type="button" data-ed-tipo-bloco="tab" title="Tabela" aria-label="Tabela">▦</button><i aria-hidden="true"></i><button type="button" data-ed-cmd="bold" title="Negrito (⌘B)" aria-label="Negrito"><b>B</b></button><button type="button" data-ed-cmd="italic" title="Itálico (⌘I)" aria-label="Itálico"><em>I</em></button><button type="button" data-ed-cmd="desfazer" title="Desfazer (⌘Z)" aria-label="Desfazer">↺</button></div>
+
   <nav class="tabbar" id="tabbar" aria-label="Páginas"></nav>
 </div>
 
@@ -140,6 +142,6 @@
 <div class="sheet-wrap" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="sheet-h"><h2 id="shTitle"></h2><button class="ib" id="shClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sheet-b" id="shBody"></div></div></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script type="module" src="./painel.mjs?v=0d4f2be7b76a"></script>
+<script type="module" src="./painel.mjs?v=12f8bf41541a"></script>
 </body>
 </html>
