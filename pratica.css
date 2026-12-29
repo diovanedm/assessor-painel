@@ -1,0 +1,26 @@
+.pr { max-width: 560px; margin: 0 auto; padding: 12px 0 40px; display: grid; gap: 16px; }
+.pr h1 { margin: 0; font-size: clamp(30px, 7vw, 42px); line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere; outline: none; }
+.pr p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink2); }
+.pr b { color: var(--ink); }
+.pr-passos { display: flex; gap: 6px; }
+.pr-passos i { flex: 1; height: 5px; border-radius: 9px; background: var(--line); }
+.pr-passos .on { background: var(--signal); }
+.pr-lista { margin: 0; padding-left: 22px; font-size: 19px; line-height: 1.8; }
+.pr textarea, .pr input { width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); font: inherit; font-size: 17px; line-height: 1.5; }
+.pr textarea { resize: vertical; }
+.pr textarea:focus-visible, .pr input:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+.pr-campo { display: grid; gap: 6px; font-weight: 650; }
+.pr-b { min-height: 54px; padding: 10px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--ink); font-size: 17px; font-weight: 650; }
+.pr-b.forte { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.pr-b.leve { background: none; border-color: transparent; color: var(--ink2); }
+.pr-b:disabled { opacity: .6; }
+.pr-itens { display: grid; gap: 8px; }
+.pr-itens button { min-height: 50px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); font-size: 17px; text-align: left; overflow-wrap: anywhere; }
+.pr-itens [aria-pressed=true] { border-color: var(--signal); background: var(--signal-soft); font-weight: 650; }
+.pr-tempo { padding: 14px 0; font-size: clamp(80px, 25vw, 132px); font-weight: 650; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.pr-ideia { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.pr .pr-conta:empty, .pr .pr-erro:empty { display: none; }
+.pr .pr-conta { font-size: 14px; }
+.pr .pr-erro { color: var(--alert); font-size: 15px; }
+.pr-pe { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 8px; border-top: 1px solid var(--line2); }
+.pr-pe > * { min-height: 44px; display: inline-flex; align-items: center; color: var(--ink2); font-size: 14px; text-decoration: none; }

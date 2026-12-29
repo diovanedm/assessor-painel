@@ -1,19 +1,20 @@
 /* ─────────────── utilidades ─────────────── */
-import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDoRegistro, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=cdfc76e4c2ad';
-import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=cdfc76e4c2ad';
-import { atalhosFixos, blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=cdfc76e4c2ad';
-import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=cdfc76e4c2ad';
-import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=cdfc76e4c2ad';
-import { TICKTICK, tickTick, situacaoDaTarefa, partesDoTitulo, compromissosDaArea } from './organizar.mjs?v=cdfc76e4c2ad';
-import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=cdfc76e4c2ad';
-import * as E from './escrita.mjs?v=cdfc76e4c2ad';
-import { criarEditor, normalizar } from './editor.mjs?v=cdfc76e4c2ad';
-import { destinoDaEscrita, linkDaEscrita, comRascunho, rascunhoVazio, nomeDoRascunho } from './paginas.mjs?v=cdfc76e4c2ad';
+import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDoRegistro, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=4680af440d6a';
+import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=4680af440d6a';
+import { montar as montarPratica } from './pratica.mjs?v=4680af440d6a';
+import { atalhosFixos, blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=4680af440d6a';
+import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=4680af440d6a';
+import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=4680af440d6a';
+import { TICKTICK, tickTick, situacaoDaTarefa, partesDoTitulo, compromissosDaArea } from './organizar.mjs?v=4680af440d6a';
+import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=4680af440d6a';
+import * as E from './escrita.mjs?v=4680af440d6a';
+import { criarEditor, normalizar } from './editor.mjs?v=4680af440d6a';
+import { destinoDaEscrita, linkDaEscrita, comRascunho, rascunhoVazio, nomeDoRascunho } from './paginas.mjs?v=4680af440d6a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=cdfc76e4c2ad';
+import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=4680af440d6a';
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DOWL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -938,6 +939,7 @@ function filhosDaArea(area) {
 }
 // O atalho aparece e abre só a sua nota mesmo no modo discreto; o resto da área continua reservado.
 const atalhosVisiveis = () => atalhosFixos(S.files);
+const linkDoAtalho = a => a.pratica ? '#' + a.pratica : linkDaNota(a.path, a.area, null, AREA_ORDER);
 const temAtalho = path => atalhosVisiveis().some(a => a.path === path);
 let lastLado = '';
 function renderLado() {
@@ -951,7 +953,7 @@ function renderLado() {
   const casos = casosEmAndamento(S.files);
   const casoAtual = S.notaPath || (R?.path?.startsWith('casos/') ? R.path : '');
   const html = `<div class="ld-topo"><button type="button" class="ld-p" data-act="buscar">${LUPA_ICON}<span>Buscar</span><kbd>⌘K</kbd></button>
-      ${atalhosVisiveis().map(a => { const href = linkDaNota(a.path, a.area, null, AREA_ORDER); return `<a class="ld-p ld-atalho" href="${h(href)}"${location.hash === href ? ' aria-current="page"' : ''}>${h(a.nome)}</a>`; }).join('')}
+      ${atalhosVisiveis().map(a => { const href = linkDoAtalho(a); return `<a class="ld-p ld-atalho" href="${h(href)}"${location.hash === href ? ' aria-current="page"' : ''}>${h(a.nome)}</a>`; }).join('')}
       ${PAGES.map(pag).join('')}
       <a class="ld-p ld-nova" href="${linkNovaPagina()}">${MAIS_PAGINA}<span>Página nova</span></a></div>
     ${rs.length ? `<section><h2>Rascunhos</h2>${rs.map(([hash, r]) => `<div class="ld-l${location.hash === hash ? ' atual' : ''}" style="--n:0"><a href="${h(hash)}"${location.hash === hash ? ' aria-current="page"' : ''}><span class="ld-ic" aria-hidden="true">${PAGINA_ICON}</span><span class="ld-nome">${h(cfg.discreet && (r.sens || VEIL.has(r.area)) ? 'Rascunho reservado' : nomeDoRascunho(r))}</span></a></div>`).join('')}</section>` : ''}
@@ -975,6 +977,7 @@ function ladoNoCelular(abrir) {
 function caminhoDaPagina() {
   const R = S.areaRoute;
   if (S.page === 'nota') return [['📂 Casos e projetos', '#projetos'], [plain((S.files[S.notaPath] || S.arquivados[S.notaPath])?.title || 'Nota'), '']];
+  if (S.page === 'foco') return [['Perdi o foco', '']];
   if (S.page !== 'area' || !R) return [[PAGES.find(p => p.id === S.page)?.nome || 'Hoje', '']];
   const c = [[`${AREAS[R.area].emoji} ${AREAS[R.area].nome}`, '#area/' + R.area]];
   if (areaVelada(R.area) || R.vista === 'resumo') return c;
@@ -991,6 +994,28 @@ function renderTrilha() {
   const c = caminhoDaPagina();
   $('#trilha').innerHTML = c.map(([nome, href], i) => i === c.length - 1 ? `<span aria-current="page">${h(short(nome, 60))}</span>` : `<a href="${h(href)}">${h(short(nome, 40))}</a><i aria-hidden="true">/</i>`).join('');
 }
+/* Praticar o protocolo (29/12/2026): a tela não é refeita na sincronização, pra não apagar o que ele digita. */
+let soltarFoco = null;
+function fecharFoco() { soltarFoco?.(); soltarFoco = null; }
+function abrirFoco() {
+  if (soltarFoco) return;
+  const CH = K + 'foco', nota = () => atalhosVisiveis().find(a => a.pratica === 'foco');
+  const n = nota();
+  soltarFoco = montarPratica($('#foco'), {
+    ler: () => LS.get(CH, null), gravar: e => LS.set(CH, e), apagar: () => LS.del(CH),
+    protocolo: n ? linkDaNota(n.path, n.area, null, AREA_ORDER) : '#areas',
+    sair: () => { location.hash = '#inicio'; },
+    guardar: ({ titulo, texto }) => {
+      const a = nota();
+      if (!a) { toast('Suas notas ainda estão carregando. Tente de novo em instantes.'); return Promise.resolve(false); }
+      const path = a.path.replace(/[^/]+$/, 'protocolo-quando-usei.md'), hoje = ymd(now());
+      return gravarNaMemoria(null, {
+        area: a.area, aviso: `✍️ Praticou o protocolo no painel → ${path}`, msg: 'protocolo praticado', ok: `Guardado em ${nomeDaArea(a.area)} › Quando usei o protocolo`,
+        ops: [{ path, transform: base => E.acrescentarRegistro(base ?? E.novaPasta({ area: a.area, titulo: 'Quando usei o protocolo', resumo: 'Cada vez que usei o Protocolo PARA: o que escolhi, como acabou e as ideias que surgiram.', hoje }), { data: hoje, titulo, texto }) }],
+      });
+    },
+  });
+}
 function route() {
   let [id, sub] = location.hash.slice(1).split('/');
   // Finanças virou uma área da Memória como as outras (14/12/2026): o endereço antigo cai nela.
@@ -1002,7 +1027,7 @@ function route() {
   if (area && ['notas', 'metas'].includes(area.vista)) { history.replaceState(null, '', '#area/' + area.area); area = destinoDaArea(location.hash, AREA_ORDER); }
   if (area?.vista === 'nota' && area.path === notaPrincipal(area.area)) { history.replaceState(null, '', '#area/' + area.area); area = destinoDaArea(location.hash, AREA_ORDER); }
   const solta = area ? null : notaSolta(location.hash);
-  const p = escr ? 'escrever' : area ? 'area' : solta ? 'nota' : id === 'area' ? 'areas' : PAGES.some(x => x.id === id) ? id : 'inicio';
+  const p = escr ? 'escrever' : area ? 'area' : solta ? 'nota' : id === 'foco' ? 'foco' : id === 'area' ? 'areas' : PAGES.some(x => x.id === id) ? id : 'inicio';
   const changed = p !== S.page || ((p === 'area' || p === 'nota' || p === 'escrever') && location.hash !== S.areaHash);
   S.notaPath = solta ? solta.path : null;
   if (changed && S.open) closeNote();
@@ -1027,6 +1052,7 @@ function route() {
   if (p === 'registrar') S.reg = 'captura';
   if (changed && p === 'alimentacao') S.aliRef = null;
   S.page = p;
+  if (p !== 'foco') fecharFoco(); else abrirFoco();
   if (changed && (area || solta)) abrirCaminho();
   document.body.classList.toggle('escrevendo', p === 'escrever');
   document.body.classList.toggle('pagina', p === 'escrever' || p === 'nota' || p === 'area');
@@ -1043,7 +1069,7 @@ function route() {
   if (p === 'registrar') renderRegistrar();
   if (p === 'sentir') renderSentir();
   const notaAberta = S.files[area?.path || S.notaPath];
-  document.title = `${p === 'escrever' ? 'Escrever' : notaAberta ? plain(notaAberta.title) : area ? AREAS[area.area].nome : PAGES.find(page => page.id === p)?.nome || 'Hoje'} · Meu Assessor`;
+  document.title = `${p === 'foco' ? 'Perdi o foco' : p === 'escrever' ? 'Escrever' : notaAberta ? plain(notaAberta.title) : area ? AREAS[area.area].nome : PAGES.find(page => page.id === p)?.nome || 'Hoje'} · Meu Assessor`;
   if (changed) {
     // Dentro da mesma área: só sobe até o começo do conteúdo se ele ficou acima da tela.
     const main = mesmaArea && $('#areaPage .area-main');
@@ -1078,7 +1104,7 @@ function seloTickTick(sit, id) {
 }
 const isChecked = g => { const o = taskOv(g); if (o) return o.kind === 'feita'; const s = situacaoDoGrupo(g); return s === 'feita' || s === 'fechada'; };
 const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9') || (b.prio === 'alta') - (a.prio === 'alta');
-import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=cdfc76e4c2ad';
+import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=4680af440d6a';
 function estadoTarefa(g) {
   if (g.nova) return { feita:false, data:'' };
   const item = taskOv(g);
@@ -2000,7 +2026,7 @@ function renderInicio() {
     el.innerHTML = `${saudacao}<p class="hj-loading" role="status">${S.err ? 'Não foi possível carregar suas notas.' : 'Carregando suas notas…'}</p>`;
     return;
   }
-  const atalhos = atalhosVisiveis().map(a => `<a class="hj-atalho" href="${h(linkDaNota(a.path, a.area, null, AREA_ORDER))}">${h(a.nome)}<span aria-hidden="true">›</span></a>`).join('');
+  const atalhos = atalhosVisiveis().map(a => `<a class="hj-atalho" href="${h(linkDoAtalho(a))}">${h(a.nome)}<span aria-hidden="true">›</span></a>`).join('');
   el.innerHTML = `${saudacao}${atalhos ? `<nav class="hj-atalhos" aria-label="Atalhos">${atalhos}</nav>` : ''}<div class="hj-board es-board">${wAgenda()}${wRetomar()}</div>
     <section class="hj-tools"><div class="hj-channels es-canais">${wRefeicao()}</div></section>`;
   for (const section of $$('details[data-home-fold]', el)) section.open = abertos.has(section.dataset.homeFold);
@@ -2443,7 +2469,7 @@ function enviarCaptura(f) {
   });
 }
 
-import { pnum } from './financas.mjs?v=cdfc76e4c2ad';
+import { pnum } from './financas.mjs?v=4680af440d6a';
 /* ─────────────── Como estou: o diário emocional, gravado direto no journal do mês ─────────────── */
 const JOURNAL_CAB = '| Data | Humor (1–5) | Emoção | Intensidade (0–10) | Gatilho | O que ajudou |';
 const celula = s => oneLine(s).replace(/\|/g, '/') || '—';
