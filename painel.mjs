@@ -1,20 +1,20 @@
 /* ─────────────── utilidades ─────────────── */
-import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDoRegistro, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=4680af440d6a';
-import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=4680af440d6a';
-import { montar as montarPratica } from './pratica.mjs?v=4680af440d6a';
-import { atalhosFixos, blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=4680af440d6a';
-import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=4680af440d6a';
-import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=4680af440d6a';
-import { TICKTICK, tickTick, situacaoDaTarefa, partesDoTitulo, compromissosDaArea } from './organizar.mjs?v=4680af440d6a';
-import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=4680af440d6a';
-import * as E from './escrita.mjs?v=4680af440d6a';
-import { criarEditor, normalizar } from './editor.mjs?v=4680af440d6a';
-import { destinoDaEscrita, linkDaEscrita, comRascunho, rascunhoVazio, nomeDoRascunho } from './paginas.mjs?v=4680af440d6a';
+import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDoRegistro, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=3a2871ff9026';
+import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=3a2871ff9026';
+import { montar as montarPratica } from './pratica.mjs?v=3a2871ff9026';
+import { atalhosFixos, blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=3a2871ff9026';
+import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=3a2871ff9026';
+import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=3a2871ff9026';
+import { TICKTICK, tickTick, situacaoDaTarefa, partesDoTitulo, compromissosDaArea } from './organizar.mjs?v=3a2871ff9026';
+import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=3a2871ff9026';
+import * as E from './escrita.mjs?v=3a2871ff9026';
+import { criarEditor, normalizar } from './editor.mjs?v=3a2871ff9026';
+import { destinoDaEscrita, linkDaEscrita, comRascunho, rascunhoVazio, nomeDoRascunho } from './paginas.mjs?v=3a2871ff9026';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=4680af440d6a';
+import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=3a2871ff9026';
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DOWL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -923,6 +923,8 @@ function filhosDaArea(area) {
   const out = [];
   if (C.dias.length) out.push(linhaDoLado({ n: 1, href: `#area/${area}/dias`, icone: '📅', nome: area === 'emocional' ? 'Dia a dia' : 'Registros diários', atual: nesta && ['dias', 'dia'].includes(R.vista), mais: linkDaEscrita({ area }), dica: `Escrever no dia a dia de ${nomeDaArea(area)}` }));
   for (const f of pastasDaArea(area)) {
+    const at = atalhoDa(f.path);
+    if (at?.pratica) { out.push(linhaDoLado({ n: 1, href: linkDoAtalho(at), icone: emojiDe(at.nome), nome: semEmoji(at.nome), atual: S.page === at.pratica || (nesta && R.path === f.path) })); continue; }
     if (ehDocumento(f)) { out.push(linhaDoLado({ n: 1, href: linkDeRegistro(f.path), icone: PAGINA_ICON, nome: plain(f.title), atual: nesta && R.path === f.path })); continue; }
     const id = 'p:' + f.path, G = E.registrosDaNota(f.text), regs = [...G.fixados, ...E.ordenarRegistros(G.registros, ordemDa(f))];
     out.push(linhaDoLado({ id: regs.length ? id : '', n: 1, href: linkDeRegistro(f.path), icone: PASTA_ICON, nome: plain(f.title), atual: nesta && R.path === f.path && !R.chave,
@@ -940,7 +942,10 @@ function filhosDaArea(area) {
 // O atalho aparece e abre só a sua nota mesmo no modo discreto; o resto da área continua reservado.
 const atalhosVisiveis = () => atalhosFixos(S.files);
 const linkDoAtalho = a => a.pratica ? '#' + a.pratica : linkDaNota(a.path, a.area, null, AREA_ORDER);
-const temAtalho = path => atalhosVisiveis().some(a => a.path === path);
+const atalhoDa = path => atalhosVisiveis().find(a => a.path === path);
+const temAtalho = path => Boolean(atalhoDa(path));
+const emojiDe = nome => nome.match(/^\p{Extended_Pictographic}\uFE0F?/u)?.[0] || '📄';
+const semEmoji = nome => nome.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
 let lastLado = '';
 function renderLado() {
   const el = $('#ladoCorpo');
@@ -953,7 +958,6 @@ function renderLado() {
   const casos = casosEmAndamento(S.files);
   const casoAtual = S.notaPath || (R?.path?.startsWith('casos/') ? R.path : '');
   const html = `<div class="ld-topo"><button type="button" class="ld-p" data-act="buscar">${LUPA_ICON}<span>Buscar</span><kbd>⌘K</kbd></button>
-      ${atalhosVisiveis().map(a => { const href = linkDoAtalho(a); return `<a class="ld-p ld-atalho" href="${h(href)}"${location.hash === href ? ' aria-current="page"' : ''}>${h(a.nome)}</a>`; }).join('')}
       ${PAGES.map(pag).join('')}
       <a class="ld-p ld-nova" href="${linkNovaPagina()}">${MAIS_PAGINA}<span>Página nova</span></a></div>
     ${rs.length ? `<section><h2>Rascunhos</h2>${rs.map(([hash, r]) => `<div class="ld-l${location.hash === hash ? ' atual' : ''}" style="--n:0"><a href="${h(hash)}"${location.hash === hash ? ' aria-current="page"' : ''}><span class="ld-ic" aria-hidden="true">${PAGINA_ICON}</span><span class="ld-nome">${h(cfg.discreet && (r.sens || VEIL.has(r.area)) ? 'Rascunho reservado' : nomeDoRascunho(r))}</span></a></div>`).join('')}</section>` : ''}
@@ -1104,7 +1108,7 @@ function seloTickTick(sit, id) {
 }
 const isChecked = g => { const o = taskOv(g); if (o) return o.kind === 'feita'; const s = situacaoDoGrupo(g); return s === 'feita' || s === 'fechada'; };
 const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9') || (b.prio === 'alta') - (a.prio === 'alta');
-import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=4680af440d6a';
+import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=3a2871ff9026';
 function estadoTarefa(g) {
   if (g.nova) return { feita:false, data:'' };
   const item = taskOv(g);
@@ -2469,7 +2473,7 @@ function enviarCaptura(f) {
   });
 }
 
-import { pnum } from './financas.mjs?v=4680af440d6a';
+import { pnum } from './financas.mjs?v=3a2871ff9026';
 /* ─────────────── Como estou: o diário emocional, gravado direto no journal do mês ─────────────── */
 const JOURNAL_CAB = '| Data | Humor (1–5) | Emoção | Intensidade (0–10) | Gatilho | O que ajudou |';
 const celula = s => oneLine(s).replace(/\|/g, '/') || '—';
@@ -3198,6 +3202,8 @@ function paginasDaArea(area) {
   if (C.dias.length) out.push(li(`#area/${area}/dias`, '📅', area === 'emocional' ? 'Dia a dia' : 'Registros diários', `último em ${dm(C.dias[0].date)}`));
   if (T.n.agenda) out.push(li(linkTopico(area, 'agenda'), '🗓️', 'Agenda'));
   for (const f of pastasDaArea(area)) {
+    const at = atalhoDa(f.path);
+    if (at?.pratica) { out.push(li(linkDoAtalho(at), emojiDe(at.nome), semEmoji(at.nome))); continue; }
     const n = ehDocumento(f) ? 0 : E.registrosDaNota(f.text).registros.length;
     out.push(li(linkDeRegistro(f.path), ehDocumento(f) ? PAGINA_ICON : PASTA_ICON, plain(f.title), n ? `${n} ${n === 1 ? 'página' : 'páginas'}` : ''));
   }
