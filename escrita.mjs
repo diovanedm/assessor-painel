@@ -1,4 +1,4 @@
-import { norm, pymd } from './datas.mjs?v=12f8bf41541a';
+import { norm, pymd } from './datas.mjs?v=c56a52503736';
 
 /* ─────────────── Escrita na Memória (23/11/2026) ───────────────
    O painel volta a gravar nas notas, direto no lugar certo. Tudo aqui é texto → texto,

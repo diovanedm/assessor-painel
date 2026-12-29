@@ -1,19 +1,19 @@
 /* ─────────────── utilidades ─────────────── */
-import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDoRegistro, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=12f8bf41541a';
-import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=12f8bf41541a';
-import { blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=12f8bf41541a';
-import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=12f8bf41541a';
-import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=12f8bf41541a';
-import { TICKTICK, tickTick, situacaoDaTarefa, partesDoTitulo, compromissosDaArea } from './organizar.mjs?v=12f8bf41541a';
-import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=12f8bf41541a';
-import * as E from './escrita.mjs?v=12f8bf41541a';
-import { criarEditor, normalizar } from './editor.mjs?v=12f8bf41541a';
-import { destinoDaEscrita, linkDaEscrita, comRascunho, rascunhoVazio, nomeDoRascunho } from './paginas.mjs?v=12f8bf41541a';
+import { CUSTOS_DA_AREA, TOPICOS, areasDoTexto, casosDaArea, custosDaArea, linksDasNotas, destinoDaArea, diasDaArea, ehRegistroDoMes, entradasDatadas, linkDaNota, linkDoRegistro, linkDeRegistro, metasDaTabela, notaSolta, notasDaArea, padroesDosHabitos, primeiraMeta, secoesDeLeitura, secoesDoTopico } from './areas.mjs?v=c56a52503736';
+import { refeicaoDoHorario, refeicoesOrdenadas, lerTrocas, gravarTroca, aplicarTroca, chaveTroca } from './alimentacao.mjs?v=c56a52503736';
+import { atalhosFixos, blocosDaSemanaModelo, casosEmAndamento, pontoDeParada, textoDaBusca } from './memoria.mjs?v=c56a52503736';
+import { APPS, agendaPorDia, comAoVivo, idadeDoEspelho, momento, tarefasEmGrupos } from './espelho.mjs?v=c56a52503736';
+import { projetos as listaDeProjetos, situacao as situacaoDoCaso } from './projetos.mjs?v=c56a52503736';
+import { TICKTICK, tickTick, situacaoDaTarefa, partesDoTitulo, compromissosDaArea } from './organizar.mjs?v=c56a52503736';
+import { linhasCaptura, lerCaptura, tipoAnexo, extAudio, lerOrganizados, destinoLegivel } from './captura.mjs?v=c56a52503736';
+import * as E from './escrita.mjs?v=c56a52503736';
+import { criarEditor, normalizar } from './editor.mjs?v=c56a52503736';
+import { destinoDaEscrita, linkDaEscrita, comRascunho, rascunhoVazio, nomeDoRascunho } from './paginas.mjs?v=c56a52503736';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=12f8bf41541a';
+import { norm, pad, ymd, pymd, addDays, hm, toMin, now } from './datas.mjs?v=c56a52503736';
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DOWL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -936,6 +936,7 @@ function filhosDaArea(area) {
       mais: TOPICOS_ESCRITA.includes(t.id) ? linkDaEscrita({ area, destino: 't:' + t.id }) : '', dica: `Escrever em ${t.nome}` }));
   return out.join('') || '<p class="ld-vazio">Nenhuma página ainda</p>';
 }
+const atalhosVisiveis = () => atalhosFixos(S.files).filter(a => !cfg.discreet || (!a.sens && !VEIL.has(a.area)));
 let lastLado = '';
 function renderLado() {
   const el = $('#ladoCorpo');
@@ -948,6 +949,7 @@ function renderLado() {
   const casos = casosEmAndamento(S.files);
   const casoAtual = S.notaPath || (R?.path?.startsWith('casos/') ? R.path : '');
   const html = `<div class="ld-topo"><button type="button" class="ld-p" data-act="buscar">${LUPA_ICON}<span>Buscar</span><kbd>⌘K</kbd></button>
+      ${atalhosVisiveis().map(a => { const href = linkDaNota(a.path, a.area, null, AREA_ORDER); return `<a class="ld-p ld-atalho" href="${h(href)}"${location.hash === href ? ' aria-current="page"' : ''}>${h(a.nome)}</a>`; }).join('')}
       ${PAGES.map(pag).join('')}
       <a class="ld-p ld-nova" href="${linkNovaPagina()}">${MAIS_PAGINA}<span>Página nova</span></a></div>
     ${rs.length ? `<section><h2>Rascunhos</h2>${rs.map(([hash, r]) => `<div class="ld-l${location.hash === hash ? ' atual' : ''}" style="--n:0"><a href="${h(hash)}"${location.hash === hash ? ' aria-current="page"' : ''}><span class="ld-ic" aria-hidden="true">${PAGINA_ICON}</span><span class="ld-nome">${h(cfg.discreet && (r.sens || VEIL.has(r.area)) ? 'Rascunho reservado' : nomeDoRascunho(r))}</span></a></div>`).join('')}</section>` : ''}
@@ -1074,7 +1076,7 @@ function seloTickTick(sit, id) {
 }
 const isChecked = g => { const o = taskOv(g); if (o) return o.kind === 'feita'; const s = situacaoDoGrupo(g); return s === 'feita' || s === 'fechada'; };
 const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9') || (b.prio === 'alta') - (a.prio === 'alta');
-import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=12f8bf41541a';
+import { organizarTarefas, primeiroPasso, prioridadesDoDia } from './tarefas.mjs?v=c56a52503736';
 function estadoTarefa(g) {
   if (g.nova) return { feita:false, data:'' };
   const item = taskOv(g);
@@ -1995,7 +1997,8 @@ function renderInicio() {
     el.innerHTML = `${saudacao}<p class="hj-loading" role="status">${S.err ? 'Não foi possível carregar suas notas.' : 'Carregando suas notas…'}</p>`;
     return;
   }
-  el.innerHTML = `${saudacao}<div class="hj-board es-board">${wAgenda()}${wRetomar()}</div>
+  const atalhos = atalhosVisiveis().map(a => `<a class="hj-atalho" href="${h(linkDaNota(a.path, a.area, null, AREA_ORDER))}">${h(a.nome)}<span aria-hidden="true">›</span></a>`).join('');
+  el.innerHTML = `${saudacao}${atalhos ? `<nav class="hj-atalhos" aria-label="Atalhos">${atalhos}</nav>` : ''}<div class="hj-board es-board">${wAgenda()}${wRetomar()}</div>
     <section class="hj-tools"><div class="hj-channels es-canais">${wRefeicao()}</div></section>`;
   for (const section of $$('details[data-home-fold]', el)) section.open = abertos.has(section.dataset.homeFold);
 }
@@ -2437,7 +2440,7 @@ function enviarCaptura(f) {
   });
 }
 
-import { pnum } from './financas.mjs?v=12f8bf41541a';
+import { pnum } from './financas.mjs?v=c56a52503736';
 /* ─────────────── Como estou: o diário emocional, gravado direto no journal do mês ─────────────── */
 const JOURNAL_CAB = '| Data | Humor (1–5) | Emoção | Intensidade (0–10) | Gatilho | O que ajudou |';
 const celula = s => oneLine(s).replace(/\|/g, '/') || '—';

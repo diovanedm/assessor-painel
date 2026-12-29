@@ -1,4 +1,4 @@
-import { norm } from './datas.mjs?v=12f8bf41541a';
+import { norm } from './datas.mjs?v=c56a52503736';
 
 export function casosEmAndamento(arquivos) {
   const encerrados = /^(fechado|resolvido|concluido|encerrado)$/;
@@ -88,4 +88,11 @@ export function textoDaBusca(texto) {
     .replace(/\b\d{4}-(\d{2})-(\d{2})\b/g, '$2/$1')
     .replace(/\s*\|\s*/g, ' · ')
     .replace(/\s*·\s*$/, '').trim();
+}
+
+/** Notas com `atalho: <emoji> <nome>` no frontmatter: um toque na tela Hoje e no menu lateral. */
+export function atalhosFixos(arquivos) {
+  return Object.values(arquivos).filter(f => String(f.meta?.atalho || '').trim() && !f.meta.arquivado)
+    .map(f => ({ path: f.path, area: f.area, sens: Boolean(f.sens), nome: String(f.meta.atalho).trim() }))
+    .sort((a, b) => a.path.localeCompare(b.path));
 }

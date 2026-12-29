@@ -208,3 +208,4 @@ body.escrevendo .toasts { bottom: calc(76px + env(safe-area-inset-bottom) + var(
   .tab-acoes { opacity: 1; }
   .ed-corpo :is(th, td) { min-width: 128px; }
 }
+.ld-atalho { color: var(--ink); font-weight: 650; }

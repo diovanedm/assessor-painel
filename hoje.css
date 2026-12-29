@@ -105,3 +105,8 @@
   .hj-week-controls button { min-width:35px; }
   .hj-week button span { font-size:10px; }
 }
+/* Atalhos fixos: notas com `atalho:` no frontmatter */
+.hj-atalhos { display:flex; flex-wrap:wrap; gap:10px; }
+.hj-atalho { flex:1 1 220px; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:0 20px; border:1px solid var(--line2); border-radius:18px; background:var(--signal-soft); color:var(--ink); text-decoration:none; font-size:17px; font-weight:650; }
+.hj-atalho:hover { border-color:var(--signal); }
+.hj-atalho span { color:var(--signal); font-size:22px; }
