@@ -1,0 +1,85 @@
+/* ─────────── Caderno (31/12/2026): papel branco pontilhado, tinta azul de caneta e marca-texto ───────────
+   Carrega por último e só muda a aparência. Claro e leve, a pedido dele: sem capa escura, fita nem letra de mão. */
+:root {
+  --mesa:#eceeeb; --ponto:#d9dcd9; --marca:#fff0a3; --dobra:#28304014;
+  --bg:#fdfdfb; --panel:#fff; --raise:#fff; --ink:#23262d; --ink2:#50555f; --ink3:#696e78; --line:#d5d8da; --line2:#e6e8e8;
+  --signal:#2b52c4; --signal-soft:#e9eefb; --on-ink:#fff; --alert:#c5333a; --ok:#1c7d51; --warn:#946000;
+  --shadow:0 1px 2px #2830400d; --feature:#2b52c4; --feature-text:#fff;
+}
+:root[data-theme="dark"] {
+  --mesa:#141518; --ponto:#33363c; --marca:#5a4f1c; --dobra:#0006;
+  --bg:#1d1f23; --panel:#23262b; --raise:#292c32; --ink:#eceef1; --ink2:#b7bcc5; --ink3:#949aa5; --line:#3b3f47; --line2:#2f3238;
+  --signal:#93adff; --signal-soft:#28304a; --on-ink:#1d1f23; --alert:#ff8286; --ok:#5fcb98; --warn:#e5b659; --feature:#2f489c;
+}
+
+/* ── papel ── */
+body, body.pagina { background:var(--mesa); }
+body::before {
+  content:""; position:fixed; z-index:-1; inset:0; pointer-events:none; background-color:var(--bg);
+  background-image:radial-gradient(circle, var(--ponto) 1px, transparent 1.5px); background-size:24px 24px;
+}
+/* nas páginas de texto o papel é liso: nada atrás das palavras */
+body.pagina::before { background-image:none; }
+.top, body.pagina .top, .ed-barra { background:var(--bg); border-color:transparent; }
+.cad-fita { display:none; }
+.doc-estado:empty { display:none; }
+
+/* ── títulos: a letra de sempre, mais calma ── */
+:root :is(.hj-heading h1, .page-h h1, .es-topo h1, .ali-title h1, .workspace-head h1, .area-heading h1) { font-size:clamp(28px,2.7vw,36px); font-weight:650; line-height:1.15; letter-spacing:-.03em; }
+:root .hj-section-head h2 { font-size:20px; letter-spacing:-.025em; }
+
+/* ── Hoje: o dia na página da esquerda, o que retomar na da direita ── */
+#home { display:grid; grid-template-columns:minmax(0,1fr); gap:32px; }
+.cad-pg { display:grid; align-content:start; gap:26px; min-width:0; }
+.home :is(.hj-agenda, .hj-retomar) { grid-area:auto; padding:0; border:0; background:none; box-shadow:none; }
+.home .hj-channel { padding:0; border:0; background:none; }
+.cad-pg .hj-channel-icon { background:none; width:24px; }
+.cad-pg .hj-channel h3 { font-size:20px; letter-spacing:-.025em; }
+.cad-pg .hj-folder { background:none; }
+/* o dia passado com marca-texto */
+.hj-day-heading { justify-self:start; width:fit-content; margin-bottom:8px; padding:0 6px 0 3px; background:linear-gradient(transparent 45%, var(--marca) 45%, var(--marca) 92%, transparent 92%); color:var(--ink); }
+.hj-atalho { min-height:52px; border-color:var(--line); border-radius:10px; background:var(--panel); font-size:16px; }
+
+/* ── cartões ── */
+.area-tile, .pj-card, .area-gate, #secRhythm, #secCases { border-radius:12px; }
+.tile-mark { background:none; width:auto; height:auto; margin-bottom:10px; font-size:24px; }
+
+/* "funcionando" e "feito" ficam em verde */
+.live:not(.saving, .err, .idle) .dot { background:var(--ok); }
+.live:not(.saving, .err, .idle) .dot::after { border-color:var(--ok); }
+.bl[data-t="todo"][data-c]::before { border-color:var(--ok); background:var(--ok); }
+
+/* ── Computador: caderno aberto sobre a mesa clara ── */
+@media (min-width:1021px) {
+  body { --esq:var(--rail); --m:14px; }
+  body.lado-fechado, body:has(#app[hidden]) { --esq:var(--m); }
+  body::before { inset:var(--m) var(--m) var(--m) var(--esq); border-radius:14px; }
+  /* a moldura cobre o que rola para fora da página */
+  body::after {
+    content:""; position:fixed; z-index:38; inset:var(--m) var(--m) var(--m) var(--esq); border-radius:14px; pointer-events:none;
+    box-shadow:0 0 0 1px var(--line), 0 0 0 400px var(--mesa);
+  }
+  #app { padding-right:var(--m); }
+  body.lado-fechado #app { padding-left:var(--m); }
+  .top, .ed-barra { top:var(--m); margin-top:var(--m); border-radius:14px 14px 0 0; }
+  .page { padding:20px 48px 72px; }
+  .top { padding-inline:48px 28px; }
+  .lado { background:none; border:0; }
+  .ld-cab { padding-top:18px; }
+  /* a página atual é uma aba do caderno */
+  .ld-corpo { padding-right:0; }
+  .ld-p, .ld-l { width:auto; margin-right:12px; }
+  .ld-l.atual, .ld-p[aria-current="page"] { margin-right:0; border-radius:9px 0 0 9px; background:var(--bg); color:var(--signal); box-shadow:inset 1px 1px var(--line), inset 0 -1px var(--line); }
+  .hj-capture { display:none; }
+}
+@media (min-width:1180px) {
+  #home { grid-template-columns:repeat(2,minmax(0,1fr)); gap:96px; max-width:none; }
+  #p-inicio { max-width:none; }
+  .cad-pg + .cad-pg { padding-top:28px; gap:40px; }
+  /* a dobra do meio */
+  body:has(#p-inicio:not([hidden])) .cad-fita {
+    display:block; position:fixed; z-index:34; pointer-events:none; top:var(--m); bottom:var(--m); left:var(--esq); right:var(--m); width:56px; margin-inline:auto;
+    background:linear-gradient(90deg, transparent, var(--dobra) 49%, var(--line) 49%, var(--line) 51%, var(--dobra) 51%, transparent);
+  }
+}
+@media print { body::after, .cad-fita { display:none; } }
